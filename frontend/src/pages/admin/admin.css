@@ -1,0 +1,23 @@
+/* Page-specific styles for admin master-data pages (Assets, Units, Templates, Services). */
+.admin-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.admin-toolbar .select, .admin-toolbar .input { width: auto; min-height: 40px; border-radius: 999px; font-size: 0.84rem; }
+.admin-toolbar .input { min-width: 220px; }
+.admin-form { display: grid; gap: 12px; }
+.admin-form .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .admin-form .two { grid-template-columns: minmax(0, 1fr); } }
+.list-editor { display: grid; gap: 6px; }
+.list-editor .item { display: grid; grid-template-columns: 28px minmax(0, 1fr) 32px 40px; gap: 6px; align-items: center; }
+.list-editor .item .n { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); text-align: center; }
+.sla-input { width: 84px !important; min-height: 38px !important; text-align: right; font-family: var(--font-mono); }
+.history { display: grid; gap: 0; }
+.history > div { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 2px; border-bottom: 1px dashed var(--line); font-size: 0.86rem; }
+.history > div:last-child { border-bottom: 0; }
+.qr-toolbar { position: sticky; top: 0; z-index: 10; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.qr-toolbar .select { width: auto; min-height: 40px; border-radius: 999px; }
+.qr-page { max-width: 210mm; margin: 0 auto; padding: 16px; }
+.sop { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 8px; counter-reset: sop; }
+.sop li { counter-increment: sop; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; font-size: 0.88rem; color: var(--ink-2); }
+.sop li::before { content: counter(sop); width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--accent-soft); color: var(--ink); font-family: var(--font-mono); font-size: 0.78rem; }
+.docs { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.docs li { display: flex; gap: 8px; align-items: flex-start; font-size: 0.88rem; }
+.track-code-big { font-family: var(--font-mono); font-size: 2rem; letter-spacing: 0.08em; text-align: center; padding: 14px; border-radius: var(--radius); background: var(--surface-2); border: 1.5px dashed var(--line-strong); }

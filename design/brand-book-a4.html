@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<title>Tuntas · Brand Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+:root { --bg:#f4efe4; --surface:#fffdf8; --s3:#efe8d9; --ink:#16302b; --ink2:#485955; --muted:#5e6b66; --line:#e6dfcf; --line2:#d5ccb8; --acc:#f2b705; --accsoft:#fdf1c7; }
+html, body { margin:0; background:var(--bg); color:var(--ink); font-family:'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+.page { width:210mm; height:297mm; padding:10mm 14mm 8mm; display:flex; flex-direction:column; gap:4mm; overflow:hidden; }
+h1,h2,h3 { margin:0; }
+p { margin:0; }
+.disp { font-family:'Bricolage Grotesque', sans-serif; font-weight:800; letter-spacing:-.03em; }
+.mono { font-family:'DM Mono', monospace; }
+.cap { font-family:'DM Mono', monospace; font-size:7.5pt; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:14px; }
+.sec { display:flex; justify-content:space-between; align-items:baseline; padding-bottom:2mm; border-bottom:1.2px dashed var(--line2); margin-bottom:2.4mm; }
+.sec h2 { font-family:'Bricolage Grotesque', sans-serif; font-weight:800; font-size:13pt; letter-spacing:-.01em; }
+
+/* Head */
+.head { display:flex; justify-content:space-between; align-items:flex-end; gap:8mm; padding-bottom:3mm; border-bottom:1.5px dashed var(--line2); }
+.lock { display:flex; align-items:center; gap:10px; }
+.lock .disp { font-size:30pt; line-height:1; }
+.head-r { text-align:right; max-width:92mm; }
+.head-r p { font-size:10pt; color:var(--ink2); line-height:1.4; margin-top:2mm; }
+.head-r b { color:var(--ink); }
+
+/* Colors */
+.colors { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:3mm; }
+.sw { border-radius:14px; overflow:hidden; border:1px solid var(--line); background:var(--surface); }
+.sw .c { height:23mm; padding:4mm; display:flex; flex-direction:column; justify-content:space-between; }
+.sw .c .disp { font-size:17pt; }
+.sw .i { padding:2.6mm 4mm 3.2mm; }
+.sw .i .mono { font-size:8pt; }
+.sw .i p { font-size:7.8pt; color:var(--ink2); margin-top:1mm; line-height:1.35; }
+.status { display:flex; flex-wrap:wrap; gap:1.4mm; margin-top:2.4mm; }
+.st { display:inline-flex; align-items:center; gap:5px; padding:3px 9px 3px 7px; border-radius:999px; font-size:7.6pt; font-weight:700; }
+.st::before { content:''; width:5px; height:5px; border-radius:50%; background:currentColor; }
+
+/* Middle */
+.mid { display:grid; grid-template-columns:1fr 1fr; gap:3mm; }
+.mid .card { padding:4.5mm; }
+.tr { display:flex; justify-content:space-between; align-items:baseline; gap:4mm; padding:1.8mm 0; border-bottom:1px dashed var(--line); }
+.tr:last-child { border-bottom:0; }
+.tr .hl { position:relative; z-index:0; }
+.tr .hl::after { content:''; position:absolute; left:-3%; right:-3%; bottom:.06em; height:.3em; z-index:-1; border-radius:3px; background:var(--acc); }
+.pr { display:grid; grid-template-columns:7mm 1fr; gap:2mm; padding:1.2mm 0; border-bottom:1px dashed var(--line); }
+.pr:last-child { border-bottom:0; }
+.pr .n { font-family:'DM Mono', monospace; font-size:8pt; color:var(--muted); padding-top:.6mm; }
+.pr b { display:block; font-size:9.6pt; }
+.pr span { font-size:7.8pt; color:var(--ink2); line-height:1.35; }
+
+/* Roles */
+.roles { display:grid; grid-template-columns:repeat(6,1fr); gap:2.4mm; }
+.role { padding:3.2mm; border-radius:12px; border:1px solid var(--line); background:var(--surface); display:grid; gap:1.4mm; align-content:start; }
+.role i { width:7mm; height:7mm; border-radius:8px; display:grid; place-items:center; }
+.role i svg { width:4.4mm; height:4.4mm; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.role b { font-size:9pt; }
+.role span { font-size:7pt; color:var(--ink2); line-height:1.3; }
+
+/* Wordmarks */
+.wms { display:grid; grid-template-columns:repeat(3,1fr); gap:3mm; }
+.wm { height:22mm; padding:3mm 4mm; border-radius:14px; border:1px solid var(--line); display:grid; place-items:center; }
+.wm .w { display:flex; align-items:center; gap:8px; font-family:'Bricolage Grotesque', sans-serif; font-weight:800; font-size:23pt; letter-spacing:-.035em; line-height:1; }
+.wm .hl { position:relative; z-index:0; }
+.wm .hl::after { content:''; position:absolute; left:-3%; right:-3%; bottom:.04em; height:.3em; z-index:-1; border-radius:3px; background:var(--acc); }
+
+.foot { margin-top:auto; display:flex; justify-content:space-between; padding-top:2.6mm; border-top:1.2px dashed var(--line2); font-family:'DM Mono', monospace; font-size:7pt; color:var(--muted); letter-spacing:.04em; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="mark" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#16302b"/><path d="M19.59 6.13A10.5 10.5 0 1 0 25.87 12.41" fill="none" stroke="#f2b705" stroke-width="2.5" stroke-linecap="round"/><path d="M11.2 16.1l3.5 3.5 9.6-10.2" fill="none" stroke="#f2b705" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<div class="page">
+  <div class="head">
+    <div>
+      <div class="cap" style="margin-bottom:2.5mm">Brand book · v0.1 · 27 Nov 2026</div>
+      <div class="lock"><svg width="50" height="50"><use href="#mark"/></svg><span class="disp">Tuntas</span></div>
+    </div>
+    <div class="head-r">
+      <div class="cap">Smart Student Complaint &amp; Reporting</div>
+      <p><b>Laporan tidak boleh hilang.</b> Setiap laporan punya pemilik, tenggat, dan bukti selesai.</p>
+    </div>
+  </div>
+
+  <div>
+    <div class="sec"><h2>Hierarki warna</h2><span class="cap">Kertas &amp; tinta</span></div>
+    <div class="colors">
+      <div class="sw"><div class="c" style="background:#16302b;color:#fffdf8"><span class="cap" style="color:#c9d4cf">Primer</span><span class="disp">Tinta</span></div><div class="i"><span class="mono">#16302B</span><p>Teks, aksi utama, status Tuntas, panel hero.</p></div></div>
+      <div class="sw"><div class="c" style="background:#f4efe4;border-bottom:1px solid var(--line)"><span class="cap">Sekunder</span><span class="disp">Kertas</span></div><div class="i"><span class="mono">#F4EFE4 · #FFFDF8</span><p>Latar halaman dan kartu. Hangat, bukan putih klinis.</p></div></div>
+      <div class="sw"><div class="c" style="background:#f2b705"><span class="cap" style="color:#5c4700">Tersier</span><span class="disp">Marigold</span></div><div class="i"><span class="mono">#F2B705</span><p>Tombol Lapor &amp; langkah aktif. Satu per layar.</p></div></div>
+    </div>
+    <div class="status">
+      <span class="st" style="color:#485955;background:#efe8d9">Diterima</span>
+      <span class="st" style="color:#1f5fae;background:#e3eefb">Terverifikasi</span>
+      <span class="st" style="color:#4b3bb8;background:#ece9fb">Ditugaskan</span>
+      <span class="st" style="color:#8a5a00;background:#fff1cf">Dikerjakan</span>
+      <span class="st" style="color:#0f7d57;background:#e1f3ea">Selesai, cek dulu</span>
+      <span class="st" style="color:#fffdf8;background:#16302b">Tuntas</span>
+      <span class="st" style="color:#6b5a2e;background:#f3ead8;box-shadow:inset 0 0 0 1px #d5ccb8">Menunggu anggaran</span>
+      <span class="st" style="color:#b42318;background:#fde8e6">Ditolak</span>
+      <span class="st" style="color:#a3335f;background:#fbe6ee">Dibuka kembali</span>
+    </div>
+  </div>
+
+  <div class="mid">
+    <div class="card">
+      <div class="sec"><h2>Tipografi</h2><span class="cap">3 suara</span></div>
+      <div class="tr"><span class="disp" style="font-size:22pt;line-height:1">Lapor sekali, <span class="hl">tuntas.</span></span></div>
+      <div class="tr"><span style="font-weight:750;font-size:11pt">Plus Jakarta Sans</span><span class="cap">Teks kerja · 400–800</span></div>
+      <div class="tr"><span class="disp" style="font-size:11pt">Bricolage Grotesque</span><span class="cap">Judul · 800</span></div>
+      <div class="tr"><span class="mono" style="font-size:10.5pt">TNT-2611-0042</span><span class="cap">DM Mono · kode &amp; waktu</span></div>
+      <div class="tr"><span style="font-size:8.4pt;color:var(--ink2);line-height:1.4">Laporanmu sudah kami terima. Menunggu anggaran: pihak kampus sedang mengajukan dana perbaikan.</span></div>
+    </div>
+    <div class="card">
+      <div class="sec"><h2>Prinsip</h2><span class="cap">Kompas produk</span></div>
+      <div class="pr"><span class="n">01</span><div><b>Tidak ada kotak hitam</b><span>Pemilik, tenggat, dan timeline bisa dilacak.</span></div></div>
+      <div class="pr"><span class="n">02</span><div><b>Selesai kata pelapor</b><span>Bukti foto dari petugas, penutupan oleh pelapor.</span></div></div>
+      <div class="pr"><span class="n">03</span><div><b>Jujur soal kendala</b><span>Menunggu anggaran &amp; ditolak + alasan.</span></div></div>
+      <div class="pr"><span class="n">04</span><div><b>30 detik dari scan</b><span>QR mengisi lokasi, AI menyarankan kategori.</span></div></div>
+      <div class="pr"><span class="n">05</span><div><b>Aman untuk bersuara</b><span>Anonim di server, jalur sensitif hanya Satgas.</span></div></div>
+      <div class="pr"><span class="n">06</span><div><b>Akar, bukan gejala</b><span>Aset rusak berulang → rekomendasi ganti.</span></div></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="sec"><h2>Permukaan per peran</h2><span class="cap">Satu sistem, enam pintu</span></div>
+    <div class="roles">
+      <div class="role"><i style="background:#f2b705;color:#16302b"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></i><b>Mahasiswa</b><span>Mobile-first, FAB Lapor, timeline lacak.</span></div>
+      <div class="role"><i style="background:#16302b;color:#f2b705"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></i><b>Admin / PIC</b><span>Desktop, inbox padat, countdown SLA.</span></div>
+      <div class="role"><i style="background:#fff1cf;color:#8a5a00"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4a2.1 2.1 0 0 1-3-3zM14.7 6.3 17 4a4 4 0 0 1 3 3l-2.3 2.3"/></svg></i><b>Petugas</b><span>Satu layar, dua tombol besar, tanpa login.</span></div>
+      <div class="role"><i style="background:#e3eefb;color:#1f5fae"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><b>Pimpinan</b><span>KPI, hotspot, insight AI mingguan.</span></div>
+      <div class="role"><i style="background:#fbe6ee;color:#a3335f"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></i><b>Satgas</b><span>Jalur rahasia, terenkripsi, terpisah.</span></div>
+      <div class="role"><i style="background:#e1f3ea;color:#0f7d57"><svg viewBox="0 0 24 24"><path d="M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-1a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></i><b>Publik</b><span>Papan akuntabilitas per unit.</span></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="sec"><h2>Wordmark · lockup</h2><span class="cap">Cincin dituntaskan centang</span></div>
+    <div class="wms">
+      <div class="wm" style="background:var(--surface)"><div class="w"><svg width="34" height="34"><use href="#mark"/></svg>Tuntas</div></div>
+      <div class="wm" style="background:#16302b;border-color:#16302b;color:#fffdf8"><div style="text-align:center"><div class="w"><svg width="30" height="30"><use href="#mark"/></svg>Tuntas</div><div class="cap" style="color:#f2b705;margin-top:2mm">Kampus Contoh</div></div></div>
+      <div class="wm" style="background:var(--bg)"><div class="w"><span class="hl">Tuntas.</span></div></div>
+    </div>
+  </div>
+
+  <div class="foot"><span>design/brand-book-a4.html · v0.1</span><span>Referensi lengkap: design/design-system.html · diturunkan dari Receh</span></div>
+</div>
+</body>
+</html>

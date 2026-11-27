@@ -1,0 +1,23 @@
+# Secrets
+.env
+backend/.env
+frontend/.env
+*.local
+
+# Dependencies & builds
+node_modules/
+backend/vendor/
+frontend/dist/
+frontend/dev-dist/
+
+# Runtime
+backend/storage/app/public/*
+!backend/storage/app/public/.gitignore
+backend/storage/logs/*.log
+backend/public/storage
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

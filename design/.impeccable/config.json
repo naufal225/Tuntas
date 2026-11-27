@@ -1,0 +1,32 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-11-27T13:35:40.391Z",
+        "reason": "User brief §3 names Plus Jakarta Sans explicitly and the reference site localhost:5173 uses it"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "design/brand-book-a4.html"
+        ],
+        "createdAt": "2026-11-27T13:35:40.482Z",
+        "reason": "User asked to follow localhost:5173, whose --bg is #f4efe4"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "design/design-system.html"
+        ],
+        "createdAt": "2026-11-27T13:35:40.574Z",
+        "reason": "Intentional phone-mockup fixture showing app cards inside a device frame"
+      }
+    ]
+  }
+}
