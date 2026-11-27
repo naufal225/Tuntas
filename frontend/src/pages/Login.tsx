@@ -27,6 +27,7 @@ export default function Login({ mode = 'login' }: { mode?: 'login' | 'register' 
   const [busy, setBusy] = useState<string | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const next = params.get('next')
+  const demo = Boolean(meta.data?.demo_mode)
 
   const go = (role: Role) => navigate(next && next.startsWith('/') ? next : homeFor(role), { replace: true })
 
@@ -48,12 +49,11 @@ export default function Login({ mode = 'login' }: { mode?: 'login' | 'register' 
   }
 
   return (
-    <div className="page" style={{ maxWidth: 980 }}>
-      <div className="grid-2" style={{ alignItems: 'start', gap: 24 }}>
+    <div className="page auth-page">
+      <div className={demo ? 'grid-2' : 'auth-solo'} style={demo ? { alignItems: 'start', gap: 24 } : undefined}>
         <form className="card card-pad stack" onSubmit={submit} noValidate>
           <div>
             <h1 style={{ fontSize: '1.8rem' }}>{mode === 'login' ? 'Masuk' : 'Buat akun mahasiswa'}</h1>
-            <p className="muted">{mode === 'login' ? 'Laporan dan notifikasimu tersimpan di akun.' : 'Opsional. Kamu tetap bisa melapor tanpa akun memakai kode pelacakan.'}</p>
           </div>
           {mode === 'register' && (
             <>
@@ -91,12 +91,11 @@ export default function Login({ mode = 'login' }: { mode?: 'login' | 'register' 
           </p>
         </form>
 
-        {meta.data?.demo_mode && (
+        {demo && (
           <div className="card card-pad stack" style={{ background: '#16302b', color: '#fffdf8', borderColor: '#16302b' }}>
             <div>
               <span className="cap" style={{ color: '#f2b705' }}>Mode demo</span>
               <h2 style={{ fontSize: '1.4rem', marginTop: 4 }}>Masuk sebagai...</h2>
-              <p style={{ color: '#c9d4cf', fontSize: '0.875rem' }}>Akun contoh untuk juri. Semua kata sandi: <span className="mono">password</span></p>
             </div>
             <div className="stack-sm">
               {DEMO.map((d) => (

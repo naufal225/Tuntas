@@ -40,7 +40,6 @@ export default function Templates() {
       <div className="page-head">
         <div>
           <h1>Template balasan</h1>
-          <p>Balasan siap pakai supaya jawaban ke pelapor cepat, konsisten, dan tetap ramah.</p>
         </div>
         <button className="btn btn-primary" onClick={() => setEditing('new')}>
           <Plus size={18} /> Template baru
@@ -153,14 +152,13 @@ function TemplateForm({ template, onClose }: { template: Template | null; onClos
       <div className="admin-form">
         <div className="field">
           <label className="label" htmlFor="t-title">Judul singkat</label>
-          <input id="t-title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Menunggu suku cadang" aria-invalid={Boolean(error?.field('title'))} />
+          <input id="t-title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} aria-invalid={Boolean(error?.field('title'))} />
           {error?.field('title') && <span className="field-error">{error.field('title')}</span>}
         </div>
         <div className="field">
           <label className="label" htmlFor="t-body">Isi balasan</label>
           <textarea id="t-body" className="textarea" value={body} onChange={(e) => setBody(e.target.value)} aria-invalid={Boolean(error?.field('body'))} />
           {error?.field('body') && <span className="field-error">{error.field('body')}</span>}
-          <span className="field-hint">Tulis dengan nada ramah. Hindari menyebut nama petugas.</span>
         </div>
         <div className="field">
           <label className="label" htmlFor="t-unit">Unit</label>

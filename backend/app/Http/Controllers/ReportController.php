@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\ReportResource;
 use App\Models\Asset;
+use App\Models\Building;
 use App\Models\Report;
 use App\Models\ReportSupporter;
 use App\Models\Room;
@@ -28,19 +29,20 @@ class ReportController extends Controller
     public function triage(Request $request, TriageService $triage): JsonResponse
     {
         $data = $request->validate([
-            'description' => ['required', 'string', 'min:5', 'max:3000'],
+            'description' => ['required_without:photo', 'nullable', 'string', 'max:3000'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'building_id' => ['nullable', 'integer'],
+            'location_note' => ['nullable', 'string', 'max:160'],
             'room_id' => ['nullable', 'integer'],
             'asset_id' => ['nullable', 'integer'],
         ]);
         $asset = ! empty($data['asset_id']) ? Asset::with('room.building')->find($data['asset_id']) : null;
         $room = $asset?->room ?? (! empty($data['room_id']) ? Room::with('building')->find($data['room_id']) : null);
-        $context = [
-            'asset' => $asset,
-            'location_label' => $room ? $room->building->name.', ruang '.$room->name : null,
-        ];
+        $building = $room?->building ?? (! empty($data['building_id']) ? Building::find($data['building_id']) : null);
+        $label = implode(', ', array_filter([$building?->name, $room ? 'ruang '.$room->name : null, $data['location_note'] ?? null]));
+        $context = ['asset' => $asset, 'location_label' => $label ?: null];
 
-        return response()->json(['data' => $triage->triage($data['description'], $request->file('photo'), $context)]);
+        return response()->json(['data' => $triage->triage((string) ($data['description'] ?? ''), $request->file('photo'), $context)]);
     }
 
     public function checkDuplicates(Request $request, DuplicateDetector $detector): JsonResponse
@@ -74,7 +76,8 @@ class ReportController extends Controller
             'type' => ['required', Rule::in(Report::TYPES)],
             'category' => ['required', 'string', 'max:120'],
             'title' => ['required', 'string', 'min:3', 'max:120'],
-            'description' => ['required', 'string', 'min:5', 'max:5000'],
+            'description' => ['required_without:photos', 'nullable', 'string', 'min:5', 'max:5000'],
+            'location_note' => ['nullable', 'string', 'max:160'],
             'urgency' => ['required', Rule::in(Report::URGENCIES)],
             'building_id' => ['nullable', 'integer', 'exists:buildings,id'],
             'floor_id' => ['nullable', 'integer', 'exists:floors,id'],
@@ -91,11 +94,21 @@ class ReportController extends Controller
             'consent' => ['accepted'],
         ], [
             'consent.accepted' => 'Centang persetujuan pemrosesan data terlebih dahulu.',
+            'description.required_without' => 'Lampirkan foto atau tulis keterangan.',
         ]);
 
         $allowed = collect(config('tuntas.categories.'.$data['type']))->pluck('name');
         if (! $allowed->contains($data['category'])) {
             throw ValidationException::withMessages(['category' => 'Kategori tidak cocok dengan jenis laporan.']);
+        }
+
+        $needsRoomNote = in_array($data['type'], ['facility', 'cleanliness'], true)
+            && ! empty($data['building_id'])
+            && empty($data['room_id'])
+            && blank($data['location_note'] ?? null)
+            && ! Room::where('building_id', $data['building_id'])->exists();
+        if ($needsRoomNote) {
+            throw ValidationException::withMessages(['location_note' => 'Tulis nama ruangan atau lantainya.']);
         }
 
         $ai = null;

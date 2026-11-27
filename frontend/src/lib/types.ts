@@ -21,7 +21,7 @@ export interface User {
 export interface Asset { id: number; code: string; name: string; type: string }
 export interface Room { id: number; code: string; name: string; kind: string; assets: Asset[] }
 export interface Floor { id: number; name: string; level: number; rooms: Room[] }
-export interface Building { id: number; code: string; name: string; lat: number; lng: number; floors: Floor[] }
+export interface Building { id: number; code: string; name: string; lat: number | null; lng: number | null; floors: Floor[] }
 export interface Unit { id: number; name: string; slug: string; description: string | null }
 export interface Service {
   id: number; name: string; slug: string; category: string; description: string
@@ -84,7 +84,8 @@ export interface Report {
   unit: { id: number; name: string } | null
   location: {
     label: string
-    building: { id: number; name: string; lat: number; lng: number } | null
+    note: string | null
+    building: { id: number; name: string; lat: number | null; lng: number | null } | null
     floor: { id: number; name: string } | null
     room: { id: number; name: string; code: string } | null
     asset: { id: number; code: string; name: string; type: string } | null

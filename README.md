@@ -7,6 +7,7 @@ Tuntas adalah sistem akuntabilitas *closed-loop* untuk laporan kampus (fasilitas
 - Laravel 13 (API JSON, Sanctum Bearer, PostgreSQL + `pg_trgm`, queue & scheduler)
 - React 19 + TypeScript + Vite (PWA, TanStack Query, Recharts, Leaflet)
 - Design system: `design/design-system.html` dan `design/brand-book-a4.pdf`
+- Made by TIK for PNJ: logo di `frontend/public/brand/`, teks kredit di `frontend/src/config/brand.ts`
 
 ## Jalankan cepat
 
@@ -17,7 +18,7 @@ docker compose up -d                       # Postgres di localhost:5433 (user/pa
 cd backend
 cp .env.example .env && composer install && php artisan key:generate
 php artisan storage:link
-php artisan migrate:fresh --seed           # kampus fiktif + ±220 laporan 90 hari
+php artisan migrate:fresh --seed           # data demo: gedung, ruang, ±220 laporan 90 hari
 cd ../frontend
 cp .env.example .env && npm install
 cd .. && bash scripts/dev.sh               # API :8000, queue, scheduler, frontend :5173
@@ -26,6 +27,12 @@ cd .. && bash scripts/dev.sh               # API :8000, queue, scheduler, fronte
 Buka http://localhost:5173. Mode demo aktif (`DEMO_MODE=true`): tombol **Masuk sebagai...** di halaman Masuk, dan panel demo tersembunyi lewat **Ctrl+Shift+D** (maju waktu, laporan masuk live, reset data).
 
 > Port 5173 sudah dipakai? Jalankan `FRONTEND_PORT=5174 bash scripts/dev.sh` dan set `FRONTEND_URL=http://localhost:5174` di `backend/.env` (dipakai untuk tautan petugas & QR). Dalam `APP_ENV=local`, CORS menerima semua port localhost.
+
+Database sudah berisi dan hanya ingin menambah gedung baru dari `config/campus.php`:
+
+```bash
+cd backend && php artisan migrate && php artisan db:seed --class=CampusBuildingsSeeder
+```
 
 ## Akun demo (kata sandi `password`)
 

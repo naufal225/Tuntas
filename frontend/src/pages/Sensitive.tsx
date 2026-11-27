@@ -155,7 +155,6 @@ export default function Sensitive() {
           <h2 id="form-title" style={{ fontSize: '1.2rem' }}>
             Laporkan secara rahasia
           </h2>
-          <p className="small muted">Tulis sebanyak atau sesedikit yang kamu nyaman. Tidak ada jawaban yang salah.</p>
         </div>
 
         <div className="field">
@@ -176,14 +175,13 @@ export default function Sensitive() {
           </label>
           <textarea id="story" className="textarea" style={{ minHeight: 150 }} value={story} onChange={(e) => setStory(e.target.value)} aria-invalid={Boolean(error?.field('description'))} />
           {error?.field('description') && <span className="field-error">{error.field('description')}</span>}
-          <span className="field-hint">Kamu tidak wajib menyebut nama siapa pun.</span>
         </div>
 
         <div className="field">
           <label className="label" htmlFor="ww">
             Kapan & di mana (opsional)
           </label>
-          <input id="ww" className="input" value={whenWhere} onChange={(e) => setWhenWhere(e.target.value)} placeholder="Contoh: Selasa malam, dekat perpustakaan" />
+          <input id="ww" className="input" value={whenWhere} onChange={(e) => setWhenWhere(e.target.value)} />
         </div>
 
         {user ? (

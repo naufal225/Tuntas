@@ -26,7 +26,6 @@ export default function Services() {
       <div className="page-head">
         <div>
           <h1>Layanan administrasi</h1>
-          <p>Sebagian besar urusan selesai tanpa tiket. Cek SOP, dokumen, dan estimasi waktunya dulu, ya.</p>
         </div>
       </div>
 
@@ -37,7 +36,7 @@ export default function Services() {
           </label>
           <div style={{ position: 'relative' }}>
             <Search size={18} className="muted" style={{ position: 'absolute', left: 14, top: 14 }} />
-            <input id="svc-q" className="input" style={{ paddingLeft: 42 }} placeholder="Cari: legalisir, KRS, beasiswa..." value={q} onChange={(e) => setQ(e.target.value)} />
+            <input id="svc-q" className="input" style={{ paddingLeft: 42 }} placeholder="Cari layanan" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
         </div>
         {categories.length > 1 && (

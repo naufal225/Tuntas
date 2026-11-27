@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, BarChart3, Camera, CheckCircle2, Clock, FileText, Lock, QrCode, RotateCcw, Search, ShieldCheck, Sparkles, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { PnjLogo } from '../components/CampusCredit'
+import { brand } from '../config/brand'
 import { api } from '../lib/api'
 import { humanDuration, pct } from '../lib/format'
 import { useTitle } from '../lib/hooks'
@@ -22,6 +24,10 @@ export default function Landing() {
     <div className="page">
       <div className="stack-lg">
         <section className="hero reveal">
+          <div className="hero-campus">
+            <PnjLogo size={44} />
+            <b>{brand.campus}</b>
+          </div>
           <span className="kicker">
             <ShieldCheck size={15} /> Sistem akuntabilitas laporan kampus
           </span>

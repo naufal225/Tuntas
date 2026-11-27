@@ -59,6 +59,7 @@ class ReportResource extends JsonResource
             'unit' => $r->unit ? ['id' => $r->unit->id, 'name' => $r->unit->name] : null,
             'location' => [
                 'label' => $r->locationLabel(),
+                'note' => $r->location_note,
                 'building' => $r->building ? ['id' => $r->building->id, 'name' => $r->building->name, 'lat' => $r->building->lat, 'lng' => $r->building->lng] : null,
                 'floor' => $r->floor ? ['id' => $r->floor->id, 'name' => $r->floor->name] : null,
                 'room' => $r->room ? ['id' => $r->room->id, 'name' => $r->room->name, 'code' => $r->room->code] : null,

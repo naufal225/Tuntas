@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\AdminService;
 use App\Models\Asset;
 use App\Models\Building;
-use App\Models\Floor;
 use App\Models\ReplyTemplate;
 use App\Models\Report;
 use App\Models\ReportEvent;
@@ -24,7 +23,7 @@ use Illuminate\Support\Str;
 
 /**
  * Fictional, deliberately dramatic campus data (90 days):
- * - FT and the dormitory are hotspots; AC-FT204-01 breaks again and again
+ * - FT and the dormitory are hotspots; AC-PUT204-01 breaks again and again
  * - UPT TIK is fast and reliable; Kebersihan often breaches its SLA
  * - waiting_budget, rejected (with reasons), reopened, duplicates, auto-closed
  * - several reports escalated right now
@@ -118,27 +117,24 @@ class DatabaseSeeder extends Seeder
 
     private function seedCampus(): void
     {
+        // Demo rooms (fictional) inside buildings whose floor count is known. Other
+        // buildings have no registered rooms: reporters type the room themselves.
         $roomPlan = [
-            'REK' => [[1, '101', 'Layanan Terpadu', 'layanan', true], [1, 'T1', 'Toilet Lt.1', 'toilet', true], [2, '201', 'Ruang Rapat', 'rapat', false], [2, '204', 'Kelas 2.04', 'kelas', false], [3, '301', 'Kelas 3.01', 'kelas', false], [3, 'T3', 'Toilet Lt.3', 'toilet', true], [4, '401', 'Aula Kecil', 'aula', true], [1, 'LOB', 'Lobi Utama', 'koridor', true], [2, '206', 'Kelas 2.06', 'kelas', false], [3, '305', 'Ruang Dosen', 'dosen', false]],
-            'FT' => [[1, '101', 'Lab Komputer 1', 'lab', false], [1, '102', 'Lab Elektronika', 'lab', false], [1, 'T1', 'Toilet Lt.1', 'toilet', true], [2, '201', 'Kelas 2.01', 'kelas', false], [2, '204', 'Kelas 2.04', 'kelas', false], [2, '205', 'Kelas 2.05', 'kelas', false], [2, 'T2', 'Toilet Lt.2', 'toilet', true], [3, '301', 'Kelas 3.01', 'kelas', false], [3, '302', 'Studio Gambar', 'lab', false], [4, '401', 'Ruang Dosen', 'dosen', false], [2, 'KOR', 'Koridor Lt.2', 'koridor', true], [3, 'T3', 'Toilet Lt.3', 'toilet', true]],
-            'FEB' => [[1, '101', 'Kelas 1.01', 'kelas', false], [1, '102', 'Kelas 1.02', 'kelas', false], [1, 'T1', 'Toilet Lt.1', 'toilet', true], [2, '201', 'Lab Akuntansi', 'lab', false], [2, '203', 'Kelas 2.03', 'kelas', false], [3, '301', 'Auditorium', 'aula', true], [3, 'KOR', 'Koridor Lt.3', 'koridor', true], [2, 'T2', 'Toilet Lt.2', 'toilet', true], [1, 'KAN', 'Kantin FEB', 'kantin', true], [3, '305', 'Ruang Dosen', 'dosen', false]],
-            'PERP' => [[1, 'LOB', 'Lobi & Sirkulasi', 'koridor', true], [1, 'T1', 'Toilet Lt.1', 'toilet', true], [2, 'BCA', 'Ruang Baca Lt.2', 'baca', true], [2, 'DIS', 'Ruang Diskusi A', 'diskusi', false], [2, 'DIS2', 'Ruang Diskusi B', 'diskusi', false], [3, 'BCA3', 'Ruang Baca Lt.3', 'baca', true], [3, 'KOM', 'Pojok Komputer', 'lab', true], [1, 'LIFT', 'Lift Utama', 'lift', true], [3, 'T3', 'Toilet Lt.3', 'toilet', true]],
-            'GSG' => [[1, 'AULA', 'Aula Utama', 'aula', true], [1, 'T1', 'Toilet Lt.1', 'toilet', true], [1, 'PAR', 'Area Parkir Motor', 'parkir', true], [2, 'UKM', 'Sekretariat UKM', 'ukm', false], [2, 'MUS', 'Musala', 'ibadah', true], [2, 'T2', 'Toilet Lt.2', 'toilet', true], [1, 'GYM', 'Ruang Olahraga', 'olahraga', true], [2, 'STU', 'Studio Musik', 'ukm', false]],
-            'ASR' => [[1, 'LOB', 'Lobi Asrama', 'koridor', true], [1, 'DAP', 'Dapur Bersama', 'dapur', true], [1, 'KM1', 'Kamar Mandi Lt.1', 'toilet', true], [2, 'KM2', 'Kamar Mandi Lt.2', 'toilet', true], [2, 'BLK-A', 'Blok A Lt.2', 'kamar', false], [3, 'BLK-B', 'Blok B Lt.3', 'kamar', false], [3, 'KM3', 'Kamar Mandi Lt.3', 'toilet', true], [1, 'JEM', 'Area Jemuran', 'luar', true], [2, 'BEL', 'Ruang Belajar', 'belajar', true], [1, 'TPS', 'TPS Sampah Asrama', 'luar', true]],
+            'PUT' => [[1, '101', 'Lab Komputer 1', 'lab', false], [1, '102', 'Lab Elektronika', 'lab', false], [1, 'T1', 'Toilet Lt.1', 'toilet', true], [1, 'KAN', 'Kantin PUT', 'kantin', true], [2, '201', 'Kelas 2.01', 'kelas', false], [2, '204', 'Kelas 2.04', 'kelas', false], [2, '205', 'Kelas 2.05', 'kelas', false], [2, 'T2', 'Toilet Lt.2', 'toilet', true], [2, 'KOR', 'Koridor Lt.2', 'koridor', true], [3, '301', 'Kelas 3.01', 'kelas', false], [3, '302', 'Lab Multimedia', 'lab', false], [3, 'T3', 'Toilet Lt.3', 'toilet', true], [4, '401', 'Ruang Kuliah Umum', 'aula', true], [4, '402', 'Ruang Dosen', 'dosen', false]],
+            'GSG' => [[1, 'AULA', 'Aula Utama', 'aula', true], [1, 'KOP', 'Koperasi Karyawan', 'layanan', true], [1, 'T1', 'Toilet Lt.1', 'toilet', true], [2, 'LAB', 'Lab Komputer', 'lab', false], [2, 'UKM', 'Sekretariat UKM', 'ukm', false], [2, 'T2', 'Toilet Lt.2', 'toilet', true]],
+            'MSJ' => [[1, 'UTM', 'Ruang Salat Utama', 'ibadah', true], [1, 'WPA', 'Tempat Wudu Putra', 'toilet', true], [1, 'WPI', 'Tempat Wudu Putri', 'toilet', true], [2, 'ATS', 'Ruang Salat Lt.2', 'ibadah', true]],
         ];
 
-        foreach (config('campus.buildings') as $b) {
-            $building = Building::create(['code' => $b['code'], 'name' => $b['name'], 'lat' => $b['lat'], 'lng' => $b['lng']]);
-            $floors = [];
-            for ($level = 1; $level <= $b['floors']; $level++) {
-                $floors[$level] = Floor::create(['building_id' => $building->id, 'name' => 'Lantai '.$level, 'level' => $level]);
-            }
-            foreach ($roomPlan[$b['code']] as [$level, $suffix, $name, $kind, $public]) {
+        $this->call(CampusBuildingsSeeder::class);
+
+        foreach (Building::with('floors')->orderBy('id')->get() as $building) {
+            $floors = $building->floors->keyBy('level');
+            foreach ($roomPlan[$building->code] ?? [] as [$level, $suffix, $name, $kind, $public]) {
                 $room = Room::create([
                     'building_id' => $building->id, 'floor_id' => $floors[$level]->id,
-                    'code' => $b['code'].'-'.$suffix, 'name' => $name, 'kind' => $kind, 'is_public_area' => $public,
+                    'code' => $building->code.'-'.$suffix, 'name' => $name, 'kind' => $kind, 'is_public_area' => $public,
                 ]);
-                $this->seedAssetsFor($room, $b['code'].$suffix);
+                $this->seedAssetsFor($room, $building->code.$suffix);
             }
         }
     }
@@ -235,8 +231,20 @@ class DatabaseSeeder extends Seeder
     {
         $this->seedScriptedReports();
 
-        $buildingWeights = ['FT' => 34, 'ASR' => 22, 'FEB' => 13, 'REK' => 11, 'PERP' => 10, 'GSG' => 10];
+        $buildingWeights = ['PUT' => 28, 'GDA' => 10, 'GSG' => 10, 'GDM' => 9, 'PGW' => 9, 'GDK' => 7, 'GDL' => 7, 'PERP' => 6, 'GDQ' => 5, 'GDY' => 4, 'PKR' => 3, 'MSJ' => 2];
+        $buildings = Building::all()->keyBy('code');
         $rooms = Room::with('assets', 'building')->get()->groupBy(fn ($r) => $r->building->code);
+        $notes = [
+            'GDA' => ['Ruang kelas lantai 2', 'Lab Metrologi', 'Lab Listrik & Elektronika', 'Toilet lantai 1', 'Koridor depan'],
+            'GDY' => ['Ruang kelas lantai 1', 'Ruang teori lantai 2', 'Toilet', 'Tangga utama'],
+            'GDK' => ['Lab Konversi Energi', 'Ruang kelas', 'Toilet lantai 1', 'Koridor'],
+            'GDL' => ['Bengkel Teknik Mesin', 'Lab Hidrolik & Pneumatik', 'Gudang alat', 'Toilet'],
+            'GDM' => ['Ruang kelas lantai 3', 'Ruang dosen', 'Toilet lantai 2', 'Koridor lantai 1'],
+            'GDQ' => ['Aula videotron', 'Lobi', 'Ruang rapat', 'Toilet'],
+            'PERP' => ['Ruang baca', 'Ruang tugas akhir', 'Auditorium', 'Toilet', 'Meja sirkulasi'],
+            'PKR' => ['Parkir motor', 'Parkir mobil', 'Poliklinik', 'Pos parkir'],
+            'PGW' => ['Sekretariat BEM', 'Sekretariat UKM', 'Aula besar', 'Toilet', 'Selasar'],
+        ];
         $services = AdminService::all();
 
         $facilityText = [
@@ -266,10 +274,11 @@ class DatabaseSeeder extends Seeder
 
             $roll = mt_rand(1, 100);
             $code = $this->weighted($buildingWeights);
-            $room = $rooms[$code]->random();
+            $room = isset($rooms[$code]) ? $rooms[$code]->random() : null;
+            $note = $room ? null : collect($notes[$code])->random();
 
             if ($roll <= 58) {
-                $asset = $room->assets->isNotEmpty() && mt_rand(1, 100) <= 85 ? $room->assets->random() : null;
+                $asset = $room && $room->assets->isNotEmpty() && mt_rand(1, 100) <= 85 ? $room->assets->random() : null;
                 $assetType = $asset?->type ?? collect(['lamp', 'ac', 'wifi'])->random();
                 [$title, $desc] = collect($facilityText[$assetType] ?? $facilityText['lamp'])->random();
                 $category = $assetCategory[$assetType] ?? 'Listrik & lampu';
@@ -284,7 +293,8 @@ class DatabaseSeeder extends Seeder
                 $asset = null;
                 [$title, $desc, $category] = collect($cleanText)->random();
                 if ($category === 'Toilet kotor') {
-                    $room = $rooms[$code]->firstWhere('kind', 'toilet') ?? $room;
+                    $room = $room ? ($rooms[$code]->firstWhere('kind', 'toilet') ?? $room) : null;
+                    $note = $room ? null : 'Toilet';
                 }
                 $type = 'cleanliness';
                 $image = $category === 'Sampah menumpuk' ? 'trash' : ($category === 'Toilet kotor' ? 'toilet' : 'building');
@@ -310,6 +320,7 @@ class DatabaseSeeder extends Seeder
             $report = $this->newReport([
                 'type' => $type, 'category' => $category, 'title' => $title, 'description' => $desc,
                 'room' => $type === 'admin_service' ? null : $room, 'asset' => $asset, 'urgency' => $urgency,
+                'building' => $type === 'admin_service' || $room ? null : $buildings[$code], 'note' => $type === 'admin_service' ? null : $note,
                 'service' => $type === 'admin_service' ? ($service ?? null) : null,
                 'reporter' => $reporter, 'anonymous' => mt_rand(1, 100) <= 30, 'channel' => $this->weighted(['web' => 45, 'qr' => 45, 'telegram' => 10]),
                 'image' => $image, 'created' => $created,
@@ -330,12 +341,12 @@ class DatabaseSeeder extends Seeder
     /** Hand-written reports that the demo story relies on. */
     private function seedScriptedReports(): void
     {
-        $ac = Asset::where('code', 'AC-FT204-01')->first();
-        $prj = Asset::where('code', 'PRJ-FT204-01')->first();
+        $ac = Asset::where('code', 'AC-PUT204-01')->first();
+        $prj = Asset::where('code', 'PRJ-PUT204-01')->first();
         $room = $ac->room;
         $s = $this->students;
 
-        // AC-FT204-01 breaks again and again: root-cause recommendation.
+        // AC-PUT204-01 breaks again and again: root-cause recommendation.
         $history = [
             [56, 'AC tidak dingin', 'AC di kelas 2.04 tidak dingin, kuliah jam 1 siang terasa sangat panas.', 'closed', 5],
             [43, 'AC bocor menetes', 'Air menetes dari AC ke meja barisan depan.', 'closed', 4],
@@ -373,13 +384,13 @@ class DatabaseSeeder extends Seeder
 
         // Waiting for budget: honest status that pauses the SLA.
         foreach ([
-            ['FEB-KOR', 'Atap koridor bocor saat hujan', 'Atap koridor lantai 3 bocor setiap hujan, ember sudah penuh.', 'Bangunan (atap, dinding, lantai)', 19, 'building'],
-            ['PERP-LIFT', 'Lift perpustakaan tidak berfungsi', 'Lift mati, teman pengguna kursi roda tidak bisa ke lantai 2-3.', 'Lift & aksesibilitas', 26, 'building'],
-            ['ASR-KM2', 'Pemanas air kamar mandi rusak', 'Air panas tidak keluar sama sekali di kamar mandi lantai 2.', 'Toilet & air', 12, 'toilet'],
+            ['GDK|Koridor lantai 2', 'Atap koridor bocor saat hujan', 'Atap koridor bocor setiap hujan, ember sudah penuh.', 'Bangunan (atap, dinding, lantai)', 19, 'building'],
+            ['PERP|Lift utama', 'Lift perpustakaan tidak berfungsi', 'Lift mati, teman pengguna kursi roda tidak bisa naik ke ruang baca.', 'Lift & aksesibilitas', 26, 'building'],
+            ['PGW|Toilet lantai 1', 'Pompa air toilet rusak', 'Air di toilet Pusgiwa tidak mengalir sejak pompa rusak.', 'Toilet & air', 12, 'toilet'],
         ] as $i => [$roomCode, $title, $desc, $cat, $days, $img]) {
             $r = $this->newReport([
                 'type' => 'facility', 'category' => $cat, 'title' => $title, 'description' => $desc,
-                'room' => Room::where('code', $roomCode)->first(), 'urgency' => $i === 1 ? 'high' : 'medium',
+                ...$this->place($roomCode), 'urgency' => $i === 1 ? 'high' : 'medium',
                 'reporter' => $s[$i + 1], 'anonymous' => false, 'channel' => 'web', 'image' => $img, 'created' => now()->subDays($days),
             ]);
             $this->simulate($r, ['final' => 'waiting_budget']);
@@ -387,12 +398,12 @@ class DatabaseSeeder extends Seeder
 
         // Rejected with reasons.
         foreach ([
-            ['GSG-PAR', 'Minta parkir motor diperluas', 'Parkiran selalu penuh, mohon diperluas.', 'Bangunan (atap, dinding, lantai)', 'Perluasan parkir termasuk rencana pembangunan, bukan perbaikan. Usulan sudah kami teruskan ke Biro Perencanaan dan bisa dipantau di forum aspirasi mahasiswa.'],
-            ['REK-204', 'AC kurang dingin', 'AC terasa kurang dingin.', 'AC / pendingin', 'Petugas mengecek pada 3 waktu berbeda dan suhu ruangan normal (24°C). Bila masih terasa panas pada jam tertentu, laporkan lagi dengan jam kejadiannya, ya.'],
+            ['PKR|Parkir motor', 'Minta parkir motor diperluas', 'Parkiran selalu penuh, mohon diperluas.', 'Bangunan (atap, dinding, lantai)', 'Perluasan parkir termasuk rencana pembangunan, bukan perbaikan. Usulan sudah kami teruskan ke Biro Perencanaan dan bisa dipantau di forum aspirasi mahasiswa.'],
+            ['GDQ|Aula videotron', 'AC aula kurang dingin', 'AC aula terasa kurang dingin.', 'AC / pendingin', 'Petugas mengecek pada 3 waktu berbeda dan suhu ruangan normal (24°C). Bila masih terasa panas pada jam tertentu, laporkan lagi dengan jam kejadiannya, ya.'],
         ] as $i => [$roomCode, $title, $desc, $cat, $reason]) {
             $r = $this->newReport([
                 'type' => 'facility', 'category' => $cat, 'title' => $title, 'description' => $desc,
-                'room' => Room::where('code', $roomCode)->first(), 'urgency' => 'low', 'reporter' => $s[$i + 8],
+                ...$this->place($roomCode), 'urgency' => 'low', 'reporter' => $s[$i + 8],
                 'anonymous' => false, 'channel' => 'web', 'image' => 'building', 'created' => now()->subDays(9 + $i * 5),
             ]);
             $this->simulate($r, ['final' => 'rejected', 'reason' => $reason]);
@@ -401,7 +412,7 @@ class DatabaseSeeder extends Seeder
         // Currently reopened: reporter said "not fixed yet".
         $r = $this->newReport([
             'type' => 'facility', 'category' => 'Toilet & air', 'title' => 'Keran wastafel bocor',
-            'description' => 'Keran wastafel di toilet lantai 1 bocor terus.', 'room' => Room::where('code', 'FEB-T1')->first(),
+            'description' => 'Keran wastafel di toilet lantai 1 bocor terus.', ...$this->place('GSG-T1'),
             'urgency' => 'medium', 'reporter' => $s[0], 'anonymous' => false, 'channel' => 'web', 'image' => 'toilet', 'created' => now()->subDays(5),
         ]);
         $this->simulate($r, ['final' => 'reopened']);
@@ -410,20 +421,20 @@ class DatabaseSeeder extends Seeder
         $r = $this->newReport([
             'type' => 'facility', 'category' => 'Listrik & lampu', 'title' => 'Lampu ruang baca lantai 2 mati',
             'description' => 'Tiga lampu di ruang baca lantai 2 mati, area pojok jadi gelap untuk belajar.',
-            'room' => Room::where('code', 'PERP-BCA')->first(), 'urgency' => 'medium', 'reporter' => $s[0],
+            ...$this->place('PERP|Ruang baca lantai 2'), 'urgency' => 'medium', 'reporter' => $s[0],
             'anonymous' => false, 'channel' => 'qr', 'image' => 'lamp', 'created' => now()->subDays(2)->setTime(9, 20),
         ]);
         $this->simulate($r, ['final' => 'resolved']);
 
         // Kebersihan escalations happening right now.
         foreach ([
-            ['ASR-KM3', 'Kamar mandi sangat kotor dan bau', 'Kamar mandi lantai 3 asrama tidak dibersihkan sejak 3 hari, bau sampai lorong.', 'Toilet kotor', 30, 'high'],
-            ['ASR-TPS', 'Sampah asrama menumpuk 4 hari', 'TPS asrama penuh, sampah meluber ke jalan dan dikerubungi lalat.', 'Sampah menumpuk', 52, 'high'],
-            ['FT-T2', 'Toilet FT lantai 2 jorok', 'Lantai toilet becek dan tisu berserakan sejak pagi.', 'Toilet kotor', 9, 'medium'],
+            ['PGW|Toilet lantai 2', 'Toilet Pusgiwa sangat kotor dan bau', 'Toilet lantai 2 Pusgiwa tidak dibersihkan sejak 3 hari, bau sampai lorong.', 'Toilet kotor', 30, 'high'],
+            ['PGW|TPS belakang', 'Sampah menumpuk 4 hari', 'TPS di belakang Pusgiwa penuh, sampah meluber ke jalan dan dikerubungi lalat.', 'Sampah menumpuk', 52, 'high'],
+            ['PUT-T2', 'Toilet PUT lantai 2 jorok', 'Lantai toilet becek dan tisu berserakan sejak pagi.', 'Toilet kotor', 9, 'medium'],
         ] as $i => [$roomCode, $title, $desc, $cat, $hours, $urg]) {
             $r = $this->newReport([
                 'type' => 'cleanliness', 'category' => $cat, 'title' => $title, 'description' => $desc,
-                'room' => Room::where('code', $roomCode)->first(), 'urgency' => $urg, 'reporter' => $s[$i + 2],
+                ...$this->place($roomCode), 'urgency' => $urg, 'reporter' => $s[$i + 2],
                 'anonymous' => $i === 0, 'channel' => 'qr', 'image' => $cat === 'Sampah menumpuk' ? 'trash' : 'toilet',
                 'created' => now()->subHours($hours),
             ]);
@@ -432,16 +443,16 @@ class DatabaseSeeder extends Seeder
 
         // Keamanan: few but quick.
         foreach ([
-            ['GSG-PAR', 'CCTV parkir motor mati', 'CCTV di parkir motor GSG tidak menyala, kemarin ada helm hilang.', 34],
-            ['FT-101', 'Kunci pintu lab rusak', 'Pintu lab komputer tidak bisa dikunci, khawatir perangkat hilang.', 21],
-            ['ASR-JEM', 'Pagar belakang asrama jebol', 'Pagar dekat area jemuran jebol, orang luar bisa masuk.', 47],
-            ['PERP-LOB', 'Gate sensor perpustakaan error', 'Gate pintu masuk perpustakaan terus berbunyi walau tidak membawa buku.', 12],
-            ['FEB-KAN', 'Lampu parkir kantin mati', 'Area belakang kantin gelap total saat malam, rawan.', 6],
-            ['REK-LOB', 'CCTV lobi mengarah ke tembok', 'Salah satu CCTV di lobi bergeser dan hanya merekam tembok.', 64],
+            ['PKR|Parkir motor', 'CCTV parkir motor mati', 'CCTV di parkir motor tidak menyala, kemarin ada helm hilang.', 34],
+            ['PUT-101', 'Kunci pintu lab rusak', 'Pintu lab komputer tidak bisa dikunci, khawatir perangkat hilang.', 21],
+            ['GDM|Pagar belakang', 'Pagar belakang jebol', 'Pagar di belakang Gedung M jebol, orang luar bisa masuk.', 47],
+            ['PERP|Pintu masuk', 'Gate sensor perpustakaan error', 'Gate pintu masuk perpustakaan terus berbunyi walau tidak membawa buku.', 12],
+            ['PUT-KAN', 'Lampu kantin mati', 'Area belakang Kantin PUT gelap total saat malam, rawan.', 6],
+            ['GDQ|Lobi', 'CCTV lobi mengarah ke tembok', 'Salah satu CCTV di lobi bergeser dan hanya merekam tembok.', 64],
         ] as $i => [$roomCode, $title, $desc, $days]) {
             $r = $this->newReport([
                 'type' => 'facility', 'category' => 'Keamanan (CCTV, kunci, pagar)', 'title' => $title, 'description' => $desc,
-                'room' => Room::where('code', $roomCode)->first(), 'urgency' => $i === 2 ? 'high' : 'medium', 'reporter' => $s[($i + 4) % count($s)],
+                ...$this->place($roomCode), 'urgency' => $i === 2 ? 'high' : 'medium', 'reporter' => $s[($i + 4) % count($s)],
                 'anonymous' => $i % 2 === 0, 'channel' => 'web', 'image' => 'building', 'created' => now()->subDays($days)->setTime(16, 5 + $i),
             ]);
             $this->simulate($r);
@@ -451,7 +462,7 @@ class DatabaseSeeder extends Seeder
         $r = $this->newReport([
             'type' => 'facility', 'category' => 'Listrik & lampu', 'title' => 'Stop kontak berasap di lab',
             'description' => 'Stop kontak di meja 4 lab komputer mengeluarkan asap dan bau gosong.',
-            'room' => Room::where('code', 'FT-101')->first(), 'urgency' => 'critical', 'reporter' => $s[9],
+            ...$this->place('PUT-101'), 'urgency' => 'critical', 'reporter' => $s[9],
             'anonymous' => false, 'channel' => 'web', 'image' => 'lamp', 'created' => now()->subMinutes(75), 'safety' => true,
         ]);
         $this->simulate($r, ['final' => 'submitted']);
@@ -462,7 +473,7 @@ class DatabaseSeeder extends Seeder
         $cases = [
             ['Perundungan', 'Perundungan di grup angkatan', 'Saya terus diejek dan foto saya diedit lalu disebar di grup angkatan. Saya takut melapor langsung.', 20, 'in_progress'],
             ['Pelecehan seksual', 'Komentar tidak pantas berulang', 'Seseorang di lingkungan kampus berulang kali memberi komentar bernada seksual kepada saya.', 11, 'assigned'],
-            ['Ancaman keamanan', 'Merasa diikuti saat pulang malam', 'Beberapa kali saya merasa diikuti orang yang sama dari perpustakaan ke asrama.', 3, 'submitted'],
+            ['Ancaman keamanan', 'Merasa diikuti saat pulang malam', 'Beberapa kali saya merasa diikuti orang yang sama dari perpustakaan ke tempat parkir.', 3, 'submitted'],
             ['Perundungan', 'Pengucilan di organisasi', 'Saya dikucilkan dan diancam tidak lulus kegiatan kalau tidak menuruti senior.', 40, 'closed'],
         ];
         foreach ($cases as $i => [$cat, $title, $desc, $days, $final]) {
@@ -499,12 +510,30 @@ class DatabaseSeeder extends Seeder
         }
     }
 
+    /**
+     * "PUT-204" is a registered room; "GDK|Koridor lantai 2" is a building plus the
+     * room the reporter typed.
+     *
+     * @return array{room: ?Room, building: ?Building, note: ?string}
+     */
+    private function place(string $spec): array
+    {
+        if (str_contains($spec, '|')) {
+            [$code, $note] = explode('|', $spec, 2);
+
+            return ['room' => null, 'building' => Building::where('code', $code)->firstOrFail(), 'note' => $note];
+        }
+
+        return ['room' => Room::where('code', $spec)->firstOrFail(), 'building' => null, 'note' => null];
+    }
+
     /** @param array<string, mixed> $o */
     private function newReport(array $o): Report
     {
         /** @var Carbon $created */
         $created = $o['created'];
         $room = $o['room'] ?? null;
+        $building = $o['building'] ?? null;
         $asset = $o['asset'] ?? null;
         $type = $o['type'];
         $service = $o['service'] ?? null;
@@ -526,7 +555,8 @@ class DatabaseSeeder extends Seeder
             'title' => $o['title'],
             'description' => $type === 'sensitive' ? null : $o['description'],
             'sensitive_description' => $type === 'sensitive' ? $o['description'] : null,
-            'building_id' => $room?->building_id,
+            'building_id' => $room?->building_id ?? $building?->id,
+            'location_note' => $o['note'] ?? null,
             'floor_id' => $room?->floor_id,
             'room_id' => $room?->id,
             'asset_id' => $asset?->id,

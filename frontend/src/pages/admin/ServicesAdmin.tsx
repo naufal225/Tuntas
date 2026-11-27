@@ -31,7 +31,6 @@ export default function ServicesAdmin() {
       <div className="page-head">
         <div>
           <h1>Katalog layanan administrasi</h1>
-          <p>SOP, dokumen, dan estimasi yang jelas mengurangi tiket. Estimasi hari kerja juga menjadi tenggat SLA layanan.</p>
         </div>
         <button className="btn btn-primary" onClick={() => setEditing('new')}>
           <Plus size={18} /> Layanan baru
@@ -81,7 +80,7 @@ export default function ServicesAdmin() {
   )
 }
 
-function ListEditor({ label, items, onChange, placeholder }: { label: string; items: string[]; onChange: (v: string[]) => void; placeholder: string }) {
+function ListEditor({ label, items, onChange }: { label: string; items: string[]; onChange: (v: string[]) => void }) {
   const move = (i: number, d: number) => {
     const next = [...items]
     const j = i + d
@@ -96,7 +95,7 @@ function ListEditor({ label, items, onChange, placeholder }: { label: string; it
         {items.map((item, i) => (
           <div className="item" key={i}>
             <span className="n">{i + 1}</span>
-            <input className="input" value={item} placeholder={placeholder} onChange={(e) => onChange(items.map((x, k) => (k === i ? e.target.value : x)))} aria-label={`${label} ${i + 1}`} />
+            <input className="input" value={item} onChange={(e) => onChange(items.map((x, k) => (k === i ? e.target.value : x)))} aria-label={`${label} ${i + 1}`} />
             <div style={{ display: 'grid' }}>
               <button type="button" className="icon-btn" style={{ width: 32, height: 22 }} onClick={() => move(i, -1)} aria-label="Naikkan">
                 <ArrowUp size={13} />
@@ -206,14 +205,14 @@ function ServiceForm({ service, onClose }: { service: ServiceRow | null; onClose
           <textarea id="s-desc" className="textarea" style={{ minHeight: 80 }} value={form.description} onChange={set('description')} aria-invalid={Boolean(error?.field('description'))} />
           {err('description')}
         </div>
-        <ListEditor label="Langkah SOP" items={sop} onChange={setSop} placeholder="Contoh: Isi formulir permohonan" />
+        <ListEditor label="Langkah SOP" items={sop} onChange={setSop} />
         {err('sop')}
-        <ListEditor label="Dokumen yang diperlukan" items={docs} onChange={setDocs} placeholder="Contoh: Fotokopi KTM" />
+        <ListEditor label="Dokumen yang diperlukan" items={docs} onChange={setDocs} />
         {err('required_documents')}
         <div className="two">
           <div className="field">
             <label className="label" htmlFor="s-loc">Lokasi layanan</label>
-            <input id="s-loc" className="input" value={form.location_hint} onChange={set('location_hint')} placeholder="Gedung Rektorat Lt.1, Loket 3" />
+            <input id="s-loc" className="input" value={form.location_hint} onChange={set('location_hint')} />
           </div>
           <div className="field">
             <label className="label" htmlFor="s-unit">Unit</label>

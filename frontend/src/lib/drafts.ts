@@ -15,6 +15,7 @@ export interface WizardDraft {
   floorId: number | null
   roomId: number | null
   assetId: number | null
+  locationNote?: string
   qrCode: string | null
   updatedAt: number
 }

@@ -4,7 +4,7 @@ Status per 27 Nov 2026.
 
 ## L0: Closed loop (selesai)
 - [x] Auth Sanctum (Bearer), 7 peran, akun seed, "Masuk sebagai..." (`/demo/login-as`)
-- [x] Wizard 3 langkah mobile-first: foto (kompres klien), cerita + suara `id-ID`, lokasi berjenjang, tinjau saran AI, anonim, persetujuan
+- [x] Wizard 3 langkah mobile-first: unggah dari galeri atau kamera (kompres klien), keterangan (opsional bila ada foto), lokasi berjenjang + ruangan diketik pelapor, tinjau saran AI, anonim, persetujuan
 - [x] Slip sukses dengan kode pelacakan + QR
 - [x] Lacak tanpa login: langkah gaya lacak paket, timeline animasi, thread balasan, konfirmasi/buka kembali + rating, banding
 - [x] Laporan Saya (+ laporan yang didukung, lencana)

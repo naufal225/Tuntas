@@ -49,7 +49,6 @@ export default function Units() {
       <div className="page-head">
         <div>
           <h1>Unit & SLA</h1>
-          <p>Siapa pemilik laporan dan berapa lama tenggatnya. Semua angka di sini dipakai langsung oleh mesin eskalasi.</p>
         </div>
       </div>
 
@@ -93,9 +92,6 @@ export default function Units() {
               </table>
             </div>
           )}
-          <p className="field-hint" style={{ marginTop: 10 }}>
-            Layanan administrasi memakai estimasi hari kerja dari katalog layanan.
-          </p>
         </section>
 
         <section className="card card-pad">

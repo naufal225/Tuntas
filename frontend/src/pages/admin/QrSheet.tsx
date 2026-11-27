@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, Camera, Printer } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useSearchParams } from 'react-router-dom'
+import { PnjLogo } from '../../components/CampusCredit'
+import { brand } from '../../config/brand'
 import { Empty, ErrorState, Logo, SkeletonList } from '../../components/ui'
 import { api, errorMessage } from '../../lib/api'
 import { useMeta, useTitle } from '../../lib/hooks'
@@ -74,7 +76,6 @@ export default function QrSheet() {
         <div className="row-between no-print" style={{ marginBottom: 12 }}>
           <div>
             <h1 style={{ fontSize: '1.4rem' }}>Lembar QR siap cetak</h1>
-            <p className="small muted">Tempel di pintu ruang atau di badan aset. Ukuran A4, 3 kolom.</p>
           </div>
         </div>
         {sheet.isLoading ? (
@@ -88,6 +89,8 @@ export default function QrSheet() {
             {sheet.data.map((t) => (
               <div className="qr-tile" key={t.code}>
                 <div className="row" style={{ gap: 6, justifyContent: 'center' }}>
+                  <PnjLogo size={20} alt={`Logo ${brand.campus}`} />
+                  <i className="qr-sep" aria-hidden="true" />
                   <Logo size={18} />
                   <b style={{ fontFamily: 'var(--font-display)', fontSize: '0.86rem' }}>Tuntas</b>
                 </div>

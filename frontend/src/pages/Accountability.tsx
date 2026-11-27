@@ -78,7 +78,6 @@ export default function Accountability() {
         <h1>
           Siapa yang <em>menuntaskan</em> laporan, dan seberapa cepat.
         </h1>
-        <p>Angka dihitung otomatis dari setiap laporan. Tidak ada yang bisa mengedit papan ini, termasuk unit yang dinilai.</p>
         <div className="board-totals">
           <div>
             <span>Laporan masuk</span>
@@ -111,9 +110,6 @@ export default function Accountability() {
             </h2>
             <span className="small muted">Diperbarui {formatDateTime(b.generated_at)}</span>
           </div>
-          <p className="small muted" style={{ marginTop: 4 }}>
-            Data 90 hari, diurutkan dari yang paling tepat waktu.
-          </p>
         </div>
         {units.length === 0 ? (
           <Empty title="Belum ada data unit">Papan akan terisi setelah laporan pertama ditangani.</Empty>
@@ -196,7 +192,7 @@ export default function Accountability() {
             <Empty title="Belum ada gedung" />
           ) : (
             <ol className="rank-list">
-              {[...b.buildings].sort((x, y) => y.open - x.open).map((x, i) => (
+              {b.buildings.filter((x) => x.open > 0 || x.total_90d > 0).sort((x, y) => y.open - x.open).map((x, i) => (
                 <li key={x.building.id}>
                   <span className="n">{i + 1}</span>
                   <div>

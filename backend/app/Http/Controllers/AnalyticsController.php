@@ -102,12 +102,12 @@ class AnalyticsController extends Controller
                     ]);
                 }
             } else {
-                fputcsv($out, ['Kode', 'Dibuat', 'Jenis', 'Kategori', 'Judul', 'Gedung', 'Ruang', 'Aset', 'Unit', 'Urgensi', 'Status', 'Respons pertama', 'Selesai', 'Tenggat selesai', 'Tepat SLA', 'Eskalasi', 'Dukungan', 'Buka ulang', 'Rating', 'Kanal', 'Anonim']);
+                fputcsv($out, ['Kode', 'Dibuat', 'Jenis', 'Kategori', 'Judul', 'Gedung', 'Ruang', 'Detail lokasi', 'Aset', 'Unit', 'Urgensi', 'Status', 'Respons pertama', 'Selesai', 'Tenggat selesai', 'Tepat SLA', 'Eskalasi', 'Dukungan', 'Buka ulang', 'Rating', 'Kanal', 'Anonim']);
                 Report::nonSensitive()->with(['building', 'room', 'asset', 'unit'])->orderByDesc('created_at')->chunk(200, function ($rows) use ($out) {
                     foreach ($rows as $r) {
                         fputcsv($out, [
                             $r->code, $r->created_at->format('Y-m-d H:i'), $r->type, $r->category, $r->title,
-                            $r->building?->name, $r->room?->name, $r->asset?->code, $r->unit?->name, $r->urgency,
+                            $r->building?->name, $r->room?->name, $r->location_note, $r->asset?->code, $r->unit?->name, $r->urgency,
                             ReportStatusMachine::LABELS[$r->status] ?? $r->status,
                             $r->first_response_at?->format('Y-m-d H:i'), $r->resolved_at?->format('Y-m-d H:i'),
                             $r->sla_resolve_due_at?->format('Y-m-d H:i'),

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Camera, CheckCircle2, MapPin, Play, TriangleAlert } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { CampusCredit } from '../components/CampusCredit'
 import { ErrorState, Logo, SlaPill, Spinner, StatusBadge, UrgencyBadge } from '../components/ui'
 import { api, ApiError, errorMessage, toFormData } from '../lib/api'
 import { useNow, useTitle } from '../lib/hooks'
@@ -172,12 +173,11 @@ export default function Task() {
                   e.target.value = ''
                 }}
               />
-              <p className="small muted center">Foto bukti wajib. Tanpa foto, laporan tidak bisa ditandai selesai.</p>
             </>
           )}
         </div>
       )}
-      <p className="small muted center">Unit: {report.unit ?? '-'} · Tautan berlaku sampai {new Date(q.data.expires_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+      <CampusCredit compact />
     </div>
   )
 }

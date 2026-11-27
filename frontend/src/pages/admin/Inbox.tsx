@@ -127,7 +127,6 @@ export default function Inbox() {
         <div>
           <span className="cap">{user?.unit_name ?? 'Semua unit'}</span>
           <h1>Inbox laporan</h1>
-          <p>Diurutkan berdasarkan prioritas: urgensi, jumlah yang mengalami, umur laporan, dan dampaknya.</p>
         </div>
         <div className="row">
           {breached > 0 && (
@@ -168,7 +167,7 @@ export default function Inbox() {
             ref={searchRef}
             className="input"
             style={{ paddingLeft: 38, width: '100%' }}
-            placeholder="Cari judul atau kode... ( / )"
+            placeholder="Cari judul atau kode"
             defaultValue={filters.q}
             onKeyDown={(e) => e.key === 'Enter' && setFilter('q', (e.target as HTMLInputElement).value)}
             onBlur={(e) => e.target.value !== filters.q && setFilter('q', e.target.value)}

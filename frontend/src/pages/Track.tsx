@@ -31,7 +31,6 @@ function TrackLookup() {
       <div className="page-head">
         <div>
           <h1>Lacak laporan</h1>
-          <p>Masukkan kode pelacakan dari slip laporanmu. Tidak perlu login.</p>
         </div>
       </div>
       <form className="card card-pad stack" onSubmit={submit}>
@@ -42,7 +41,6 @@ function TrackLookup() {
           <input
             id="code"
             className="input mono"
-            placeholder="Contoh: K7Q2-9XPA"
             value={value}
             onChange={(e) => setValue(e.target.value)}
             autoCapitalize="characters"
@@ -190,7 +188,7 @@ function TrackDetail({ code }: { code: string }) {
                 ))}
               </div>
             )}
-            <p className="small muted">Laporan baru benar-benar tuntas setelah kamu setuju. Tanpa tanggapan, laporan ditutup otomatis dalam 72 jam (tidak dihitung sebagai kepuasan).</p>
+            <p className="small muted">Tanpa tanggapan, ditutup otomatis dalam 72 jam.</p>
             <div className="grid-2">
               <button className="btn btn-ok btn-lg" onClick={() => setModal('confirm')}>
                 <ThumbsUp size={18} /> Sudah beres
@@ -298,7 +296,6 @@ function TrackDetail({ code }: { code: string }) {
             </>
           }
         >
-          <p className="muted small">Nilaimu masuk ke papan akuntabilitas unit, tanpa namamu.</p>
           <Stars value={rating} onChange={setRating} />
           <textarea className="textarea" placeholder="Komentar (opsional)" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} style={{ minHeight: 80 }} />
         </Modal>
@@ -318,8 +315,7 @@ function TrackDetail({ code }: { code: string }) {
             </>
           }
         >
-          <p className="muted small">Laporan akan kembali ke petugas dengan tenggat baru. Ceritakan singkat apa yang masih bermasalah.</p>
-          <textarea className="textarea" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Contoh: AC masih meneteskan air setelah 1 jam dinyalakan." />
+          <textarea className="textarea" value={reason} onChange={(e) => setReason(e.target.value)} aria-label="Alasan" />
         </Modal>
       )}
       {modal === 'appeal' && (
@@ -337,7 +333,6 @@ function TrackDetail({ code }: { code: string }) {
             </>
           }
         >
-          <p className="muted small">Banding dibaca kepala unit. Jelaskan mengapa laporan ini perlu ditinjau ulang.</p>
           <textarea className="textarea" value={reason} onChange={(e) => setReason(e.target.value)} />
         </Modal>
       )}

@@ -67,10 +67,7 @@ export default function Success() {
             <Check size={36} strokeWidth={2.4} />
           </div>
           <h1 style={{ fontSize: 'clamp(1.6rem, 5vw, 2.1rem)' }}>Laporanmu sudah kami terima</h1>
-          <p className="muted" style={{ maxWidth: 440 }}>
-            Laporan ini sekarang punya pemilik dan tenggat. Kamu akan melihat setiap langkahnya sampai selesai.
-            {state.seconds ? ` Dikirim dalam ${state.seconds} detik.` : ''}
-          </p>
+          {state.seconds ? <p className="muted">Terkirim dalam {state.seconds} detik.</p> : null}
         </div>
 
         <div className="reveal reveal-2">
@@ -110,7 +107,7 @@ export default function Success() {
             </div>
             <div className="slip-foot">
               <p className="small muted" style={{ maxWidth: 200 }}>
-                Pindai untuk melacak tanpa login, kapan saja.
+                Pindai untuk melacak.
               </p>
               <div className="qr-box">
                 <QRCodeSVG value={url} size={92} fgColor="#16302b" level="M" />
@@ -130,9 +127,6 @@ export default function Success() {
         <Link to={`/lacak/${tracking}`} className="btn btn-primary btn-lg reveal reveal-4">
           <Search size={18} /> Lacak laporan ini
         </Link>
-        <p className="small muted center">
-          Laporan dianggap selesai hanya setelah <b>kamu</b> mengonfirmasi. Kalau belum beres, kamu bisa membukanya kembali.
-        </p>
       </div>
     </div>
   )

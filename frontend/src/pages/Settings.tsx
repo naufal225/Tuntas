@@ -19,7 +19,6 @@ export default function Settings() {
       <div className="page-head" style={{ marginBottom: 0 }}>
         <div>
           <h1>Tampilan & aksesibilitas</h1>
-          <p>Atur supaya Tuntas nyaman dibaca. Pilihan ini tersimpan di perangkat ini saja.</p>
         </div>
       </div>
 
@@ -44,7 +43,6 @@ export default function Settings() {
             <Contrast size={18} />
             <span>
               <b>Kontras tinggi</b>
-              <div className="small muted">Garis dan teks sekunder dibuat lebih tegas.</div>
             </span>
           </span>
           <input type="checkbox" checked={prefs.contrast} onChange={(e) => update({ contrast: e.target.checked })} />

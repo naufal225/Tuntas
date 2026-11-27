@@ -61,7 +61,6 @@ export default function Assets() {
       <div className="page-head">
         <div>
           <h1>Aset & QR</h1>
-          <p>Setiap ruang dan aset punya QR. Mahasiswa cukup memindai, lokasinya terisi otomatis.</p>
         </div>
         <div className="row">
           <Link className="btn btn-ghost" to={`/admin/aset/cetak${buildingId ? `?building_id=${buildingId}` : ''}`}>
@@ -329,7 +328,7 @@ function AssetForm({ asset, onClose }: { asset: AssetRow | null; onClose: () => 
         <div className="two">
           <div className="field">
             <label className="label" htmlFor="a-code">Kode aset (untuk QR)</label>
-            <input id="a-code" className="input mono" value={form.code} onChange={set('code')} placeholder="AC-FT204-03" aria-invalid={Boolean(error?.field('code'))} />
+            <input id="a-code" className="input mono" value={form.code} onChange={set('code')} aria-invalid={Boolean(error?.field('code'))} />
             {error?.field('code') && <span className="field-error">{error.field('code')}</span>}
           </div>
           <div className="field">
@@ -345,7 +344,7 @@ function AssetForm({ asset, onClose }: { asset: AssetRow | null; onClose: () => 
         </div>
         <div className="field">
           <label className="label" htmlFor="a-name">Nama</label>
-          <input id="a-name" className="input" value={form.name} onChange={set('name')} placeholder="AC Kelas 2.04 #3" aria-invalid={Boolean(error?.field('name'))} />
+          <input id="a-name" className="input" value={form.name} onChange={set('name')} aria-invalid={Boolean(error?.field('name'))} />
           {error?.field('name') && <span className="field-error">{error.field('name')}</span>}
         </div>
         <div className="two">
@@ -353,7 +352,7 @@ function AssetForm({ asset, onClose }: { asset: AssetRow | null; onClose: () => 
             <label className="label" htmlFor="a-room">Ruang</label>
             <select id="a-room" className="select" value={form.room_id} onChange={set('room_id')} aria-invalid={Boolean(error?.field('room_id'))}>
               <option value="">Pilih ruang</option>
-              {meta.data?.buildings.map((b) => (
+              {meta.data?.buildings.filter((b) => b.floors.some((f) => f.rooms.length > 0)).map((b) => (
                 <optgroup key={b.id} label={b.name}>
                   {b.floors.flatMap((f) =>
                     f.rooms.map((r) => (

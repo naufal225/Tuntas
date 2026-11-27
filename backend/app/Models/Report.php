@@ -146,6 +146,7 @@ class Report extends Model
         $parts = array_filter([
             $this->building?->name,
             $this->room ? 'Ruang '.$this->room->name : null,
+            $this->location_note,
             $this->asset?->name,
         ]);
 

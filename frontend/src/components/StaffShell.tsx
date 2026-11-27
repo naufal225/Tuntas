@@ -5,6 +5,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { initials, ROLE_LABEL, timeAgo } from '../lib/format'
+import { CampusCredit } from './CampusCredit'
 import { Logo, Modal } from './ui'
 
 interface Notification {
@@ -94,6 +95,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
         <Settings size={19} /> Tampilan
       </NavLink>
       <div className="sidebar-foot">
+        <CampusCredit compact />
         <div className="user-chip">
           <span className="avatar">{initials(user?.name ?? '?')}</span>
           <div>

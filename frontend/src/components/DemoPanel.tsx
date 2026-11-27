@@ -55,11 +55,6 @@ export function DemoPanel() {
 
   return (
     <>
-      {!open && (
-        <button className="demo-fab no-print" onClick={() => setOpen(true)} title="Panel demo (Ctrl+Shift+D)">
-          DEMO · Ctrl+Shift+D
-        </button>
-      )}
       {open && (
         <div className="demo-panel no-print" role="dialog" aria-label="Panel demo">
           <div className="row-between">
@@ -70,7 +65,6 @@ export function DemoPanel() {
           </div>
           <div className="stack-sm">
             <b>Maju waktu</b>
-            <p>Menggeser jam SLA semua laporan terbuka lalu menjalankan eskalasi saat ini juga.</p>
             <div className="row">
               {[1, 6, 24, 72].map((h) => (
                 <button key={h} className="chip" aria-pressed={hours === h} onClick={() => setHours(h)} style={{ minHeight: 32 }}>

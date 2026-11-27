@@ -16,7 +16,7 @@ Kampus tidak kekurangan tempat lapor. Yang hilang adalah *tindak lanjutnya*:
 
 | # | Pembeda | Menjawab masalah |
 |---|---|---|
-| 1 | Lapor ≤30 detik via **QR di ruangan/aset** (lokasi & aset otomatis), foto, suara | 1 |
+| 1 | Lapor ≤30 detik via **QR di ruangan/aset** (lokasi & aset otomatis), unggah atau ambil foto | 1 |
 | 2 | **AI triage multimodal** (foto + teks → jenis, kategori, urgensi, unit, ringkasan, risiko keselamatan) sebagai saran yang bisa diedit, dengan fallback aturan yang diberi label jujur | 1 |
 | 3 | **Deteksi duplikat** sebelum kirim + "Saya juga mengalami ini" (pg_trgm + lokasi/aset) | 2, beban petugas |
 | 4 | **SLA + eskalasi berjenjang** 75% → 100% → 150% (PIC → kepala unit → pimpinan), dengan "maju waktu" untuk demo | 2, 3 |
@@ -108,7 +108,8 @@ flowchart TB
 
 | Fitur | Status |
 |---|---|
-| Lapor (web, QR), foto terkompresi, suara (Web Speech API `id-ID`), anonim | **Nyata** |
+| Lapor (web, QR), unggah/ambil foto terkompresi (cukup foto saja), ruangan diketik pelapor, anonim | **Nyata** |
+| Pin peta gedung PUT, A, Y, K, L, M, Q, Masjid, Parkir & Poliklinik, Pusgiwa | **Belum ada**: koordinat belum diisi |
 | AI triage & insight mingguan | **Nyata** bila `ANTHROPIC_API_KEY` diisi (memanggil Messages API, multimodal). Tanpa kunci: **aturan**, diberi label "Saran otomatis (aturan)" / "Insight otomatis (aturan)". |
 | Deteksi duplikat | **Nyata** (pg_trgm di Postgres; fallback token di driver lain) |
 | SLA, eskalasi, notifikasi in-app, tutup otomatis 72 jam | **Nyata** (scheduler tiap menit) |

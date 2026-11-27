@@ -13,8 +13,8 @@ import './public.css'
 
 interface MapRow {
   building: { id: number; name: string; code: string }
-  lat: number
-  lng: number
+  lat: number | null
+  lng: number | null
   open: number
   total_90d: number
   escalated: number
@@ -51,7 +51,6 @@ export default function Nearby() {
       <div className="page-head">
         <div>
           <h1>Di sekitar saya</h1>
-          <p>Lihat masalah yang sudah dilaporkan di kampus. Kalau kamu juga mengalaminya, tekan "Saya juga" supaya prioritasnya naik.</p>
         </div>
         <Link to="/lapor" className="btn btn-accent">
           <Camera size={18} /> Lapor masalah baru
@@ -59,7 +58,7 @@ export default function Nearby() {
       </div>
 
       <section className="stack">
-        <div className="chips" role="group" aria-label="Pilih gedung">
+        <div className="chips chips-scroll" role="group" aria-label="Pilih gedung">
           <button className="chip" aria-pressed={buildingId === null} onClick={() => setBuildingId(null)}>
             Semua gedung
           </button>
@@ -86,7 +85,6 @@ export default function Nearby() {
             height={320}
           />
         )}
-        <p className="field-hint">Angka di pin = laporan yang masih terbuka di gedung itu. Laporan dari jalur rahasia tidak pernah ditampilkan.</p>
       </section>
 
       <section className="stack">

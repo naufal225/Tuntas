@@ -259,7 +259,7 @@ export function ReportDrawer({ id, onClose }: { id: number; onClose: () => void 
                       <div className="grow stack-sm">
                         <b className="small">Tautan petugas siap</b>
                         <span className="mono small truncate" title={task.url}>{task.url}</span>
-                        <span className="small muted">Berlaku sampai {formatDateTime(task.expires_at)} · sekali pakai untuk "Selesai"</span>
+                        <span className="small muted">Berlaku sampai {formatDateTime(task.expires_at)}</span>
                         <div className="row">
                           <a className="btn btn-sm" style={{ background: '#25D366', color: '#0b3d1f' }} href={task.whatsapp_url} target="_blank" rel="noreferrer">
                             <MessageSquare size={15} /> Bagikan via WhatsApp
@@ -308,7 +308,7 @@ export function ReportDrawer({ id, onClose }: { id: number; onClose: () => void 
                   </select>
                 )}
               </div>
-              <textarea className="textarea" style={{ minHeight: 80 }} value={reply} onChange={(e) => setReply(e.target.value)} placeholder={visibility === 'public' ? 'Pesan ini terlihat oleh pelapor di halaman pelacakan.' : 'Hanya terlihat oleh petugas.'} />
+              <textarea className="textarea" style={{ minHeight: 80 }} value={reply} onChange={(e) => setReply(e.target.value)} aria-label={visibility === 'public' ? 'Balasan ke pelapor' : 'Catatan internal'} />
               <div className="row" style={{ justifyContent: 'flex-end' }}>
                 <button className="btn btn-primary btn-sm" disabled={comment.isPending || reply.trim().length < 2}>
                   <Send size={15} /> Kirim
@@ -345,17 +345,14 @@ export function ReportDrawer({ id, onClose }: { id: number; onClose: () => void 
           }
         >
           <p className="small muted">
-            {modal.status === 'rejected'
-              ? 'Alasan wajib dan akan dibaca pelapor. Pelapor boleh mengajukan banding. Tenggat dijeda.'
-              : 'Tenggat SLA dijeda sampai status diubah lagi. Jelaskan ke pelapor apa yang sedang diurus.'}
+            {modal.status === 'rejected' ? 'Alasan akan dibaca pelapor.' : 'Tenggat dijeda.'}
           </p>
-          <textarea className="textarea" value={reason} onChange={(e) => setReason(e.target.value)} placeholder={modal.status === 'rejected' ? 'Contoh: Ini termasuk rencana pembangunan, bukan perbaikan. Usulan sudah diteruskan ke Biro Perencanaan.' : 'Contoh: Perlu penggantian unit AC. Pengajuan dana sudah dikirim ke Biro Keuangan.'} />
+          <textarea className="textarea" value={reason} onChange={(e) => setReason(e.target.value)} aria-label="Alasan" />
         </Modal>
       )}
 
       {modal?.kind === 'proof' && (
         <Modal title="Tandai selesai" onClose={() => setModal(null)}>
-          <p className="small muted">Unggah foto bukti hasil perbaikan. Pelapor akan diminta mengonfirmasi; tanpa konfirmasi laporan ditutup otomatis setelah 72 jam.</p>
           <textarea className="textarea" style={{ minHeight: 70 }} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Catatan untuk pelapor (opsional)" />
           <button className="btn btn-ok btn-lg" disabled={status.isPending} onClick={() => proofRef.current?.click()}>
             {status.isPending ? <Spinner label="Mengunggah..." /> : (<><Camera size={18} /> Pilih foto bukti & selesaikan</>)}
@@ -399,7 +396,6 @@ function MergeModal({ report, onClose, onMerged }: { report: Report; onClose: ()
   })
   return (
     <Modal title="Gabungkan sebagai duplikat" onClose={onClose}>
-      <p className="small muted">Pelapor laporan ini tetap mendapat kabar dari laporan induk. Dukungan dihitung ke laporan induk.</p>
       {candidates.isLoading && <SkeletonList rows={2} height={60} />}
       {candidates.data?.length === 0 && <p className="muted">Tidak ada laporan terbuka yang mirip.</p>}
       <div className="list">

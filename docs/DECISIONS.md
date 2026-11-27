@@ -24,3 +24,9 @@ Dicatat agar juri dan tim bisa melihat *mengapa*, bukan hanya *apa*.
 | 18 | **Foto dikompres di klien dan di-encode ulang di server dengan GD** | Hemat kuota mahasiswa; re-encode menghapus EXIF/GPS. Nama file acak. |
 | 19 | **Seed gambar dibuat lokal dengan GD** | Tidak ada unduhan internet saat seeding; semua data fiktif. |
 | 20 | **Port dev 5174 di mesin pengembangan** | Port 5173 sudah dipakai aplikasi lain; `FRONTEND_URL` disesuaikan di `.env` lokal. Default contoh tetap 5173. |
+| 21 | **Input suara dihapus; dua tombol foto terpisah** (galeri dan kamera) | Permintaan pemilik produk. `capture` pada satu input membuat HP hanya membuka kamera. |
+| 22 | **Keterangan opsional bila ada foto** | Pelapor cukup mengunggah foto. Tanpa teks dan tanpa kunci AI, kategori dipilih manual (aturan kata kunci tidak bisa membaca foto). |
+| 23 | **Ruangan boleh diketik pelapor** (`reports.location_note`), wajib bila gedung belum punya data ruang | Data ruangan belum sempat diunggah semua; petugas tetap tahu harus ke mana. |
+| 24 | **Gedung baru tanpa koordinat dan tanpa jumlah lantai yang tidak diketahui** | Tidak mengarang data. Isi `lat`/`lng` di database atau `config/campus.php` agar muncul di peta. `CampusBuildingsSeeder` hanya menambah, aman untuk database berisi. |
+| 25 | **Teks petunjuk dan tombol demo mengambang dihapus** | Antarmuka lebih bersih; panel demo tetap lewat Ctrl+Shift+D. |
+| 26 | **Logo PNJ dan Departemen TIK + "Made by TIK for PNJ"** di footer publik, hero beranda, sidebar staf, halaman petugas, ringkasan cetak, dan stiker QR | Logo asli dipakai apa adanya (hanya latar putih luar yang dihapus dan dipotong). Wizard lapor, header, dan navigasi bawah sengaja bersih. Identitas produk Tuntas tidak diubah. |

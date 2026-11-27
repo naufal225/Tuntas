@@ -77,7 +77,6 @@ export default function PublicReport() {
           {isOpen && (
             <div className="stack-sm">
               <MeTooButton reportId={r.id} count={count} label="Saya juga mengalami ini" className="btn btn-primary btn-lg" onDone={setSupporters} />
-              <p className="field-hint">Dukunganmu menaikkan prioritas tanpa membuat laporan baru. Identitasmu tidak ditampilkan.</p>
             </div>
           )}
         </div>
@@ -94,7 +93,6 @@ export default function PublicReport() {
       <section className="card card-pad stack">
         <h2 style={{ fontSize: '1.05rem', fontFamily: 'var(--font-sans)', fontWeight: 750 }}>Riwayat status</h2>
         <Timeline report={r} upcoming={isOpen} />
-        <p className="field-hint">Percakapan antara pelapor dan petugas bersifat pribadi dan tidak ditampilkan di halaman publik.</p>
       </section>
     </div>
   )

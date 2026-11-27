@@ -69,6 +69,7 @@ class ReportCreator
                 'floor_id' => $data['floor_id'] ?? $room?->floor_id,
                 'room_id' => $room?->id,
                 'asset_id' => $asset?->id,
+                'location_note' => $isSensitive ? null : (trim((string) ($data['location_note'] ?? '')) ?: null),
                 'urgency' => $data['urgency'] ?? 'medium',
                 'status' => 'submitted',
                 'unit_id' => $unitId,

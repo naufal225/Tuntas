@@ -1,5 +1,7 @@
 import { ArrowLeft, Printer } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { CampusCredit, PnjLogo } from '../../components/CampusCredit'
+import { brand } from '../../config/brand'
 import { ErrorState, Logo, SkeletonList } from '../../components/ui'
 import { errorMessage } from '../../lib/api'
 import { formatDate, humanDuration, pct, STATUS_LABEL } from '../../lib/format'
@@ -43,19 +45,22 @@ export default function PrintSummary() {
       </div>
 
       <article className="print-page card">
-        <header className="row-between" style={{ alignItems: 'flex-end', borderBottom: '1.5px dashed var(--line-strong)', paddingBottom: 10 }}>
-          <div className="row" style={{ gap: 10 }}>
+        <header className="row-between" style={{ alignItems: 'flex-end', flexWrap: 'nowrap', borderBottom: '1.5px dashed var(--line-strong)', paddingBottom: 10 }}>
+          <div className="row grow" style={{ gap: 10, flexWrap: 'nowrap' }}>
             <Logo size={40} />
             <div>
               <span className="cap">Ringkasan eksekutif · {meta.data?.campus.name ?? 'Kampus'}</span>
               <h1>Layanan laporan kampus</h1>
             </div>
           </div>
-          <span className="small muted" style={{ textAlign: 'right' }}>
-            Periode 30 hari s.d. {formatDate(today)}
-            <br />
-            Sumber: Tuntas (otomatis)
-          </span>
+          <div className="row" style={{ gap: 12, flexWrap: 'nowrap', flex: 'none' }}>
+            <span className="small muted" style={{ textAlign: 'right' }}>
+              Periode 30 hari s.d. {formatDate(today)}
+              <br />
+              Sumber: Tuntas (otomatis)
+            </span>
+            <PnjLogo size={46} alt={`Logo ${brand.campus}`} />
+          </div>
         </header>
 
         <section className="print-kpis">
@@ -180,8 +185,9 @@ export default function PrintSummary() {
           </section>
         )}
 
-        <footer className="small muted" style={{ borderTop: '1.5px dashed var(--line-strong)', paddingTop: 8 }}>
-          Laporan dari jalur rahasia (Satgas PPKPT) tidak termasuk dalam ringkasan ini. Laporan yang ditutup otomatis tidak dihitung sebagai kepuasan.
+        <footer className="row-between small muted" style={{ borderTop: '1.5px dashed var(--line-strong)', paddingTop: 8, flexWrap: 'nowrap' }}>
+          <span>Laporan dari jalur rahasia (Satgas PPKPT) tidak termasuk dalam ringkasan ini. Laporan yang ditutup otomatis tidak dihitung sebagai kepuasan.</span>
+          <CampusCredit compact />
         </footer>
       </article>
     </div>

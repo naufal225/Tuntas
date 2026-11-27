@@ -6,8 +6,8 @@ import { MapContainer, Marker, TileLayer, Tooltip } from 'react-leaflet'
 export interface MapPoint {
   id: number
   name: string
-  lat: number
-  lng: number
+  lat: number | null
+  lng: number | null
   open: number
   total?: number
   escalated?: number
@@ -22,6 +22,10 @@ function pinColor(open: number): string {
   if (open <= 5) return '#b8461a'
   return '#b42318'
 }
+
+type Pinned = MapPoint & { lat: number; lng: number }
+
+const isPinned = (p: MapPoint): p is Pinned => typeof p.lat === 'number' && typeof p.lng === 'number'
 
 function icon(p: MapPoint, selected: boolean): L.DivIcon {
   const size = Math.min(56, 30 + p.open * 3)
@@ -53,21 +57,21 @@ export function CampusMap({
   height?: number
 }) {
   const [tileErrors, setTileErrors] = useState(0)
+  const pinned = useMemo(() => points.filter(isPinned), [points])
   const c = useMemo(() => {
     if (center) return center
-    if (!points.length) return { lat: -6.3612, lng: 106.827 }
+    if (!pinned.length) return { lat: -6.371685, lng: 106.82459 }
     return {
-      lat: points.reduce((s, p) => s + p.lat, 0) / points.length,
-      lng: points.reduce((s, p) => s + p.lng, 0) / points.length,
+      lat: pinned.reduce((s, p) => s + p.lat, 0) / pinned.length,
+      lng: pinned.reduce((s, p) => s + p.lng, 0) / pinned.length,
     }
-  }, [center, points])
+  }, [center, pinned])
 
   const fallback = tileErrors > 3
 
   if (fallback) {
     return (
       <div className="stack-sm">
-        <p className="field-hint">Peta tidak bisa dimuat, jadi ini tampilan per gedung.</p>
         <div className="map-fallback">
           {[...points].sort((a, b) => b.open - a.open).map((p) => (
             <button
@@ -102,7 +106,7 @@ export function CampusMap({
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           eventHandlers={{ tileerror: () => setTileErrors((n) => n + 1) }}
         />
-        {points.map((p) => (
+        {pinned.map((p) => (
           <Marker
             key={p.id}
             position={[p.lat, p.lng]}

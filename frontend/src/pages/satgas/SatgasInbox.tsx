@@ -46,7 +46,6 @@ export default function SatgasInbox() {
       <div className="page-head">
         <div>
           <h1>Laporan rahasia</h1>
-          <p>Jalur aman untuk perundungan, pelecehan, kekerasan, dan ancaman. Hanya terlihat oleh Satgas PPKPT dan setiap akses tercatat.</p>
         </div>
         <div className="segmented" role="group" aria-label="Filter status">
           <button aria-pressed={filter === 'open'} onClick={() => setFilter('open')}>
@@ -213,7 +212,7 @@ function SatgasDetail({ id, onClose }: { id: number; onClose: () => void }) {
               {status && (
                 <div className="field">
                   <label className="label" htmlFor="sg-msg">Pesan untuk pelapor (opsional)</label>
-                  <textarea id="sg-msg" className="textarea" style={{ minHeight: 80 }} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Tulis dengan tenang dan jelas. Sebutkan langkah berikutnya bila ada." />
+                  <textarea id="sg-msg" className="textarea" style={{ minHeight: 80 }} value={message} onChange={(e) => setMessage(e.target.value)} />
                 </div>
               )}
               <button className="btn btn-primary" disabled={!status || changeStatus.isPending} onClick={() => changeStatus.mutate()}>
@@ -239,7 +238,6 @@ function SatgasDetail({ id, onClose }: { id: number; onClose: () => void }) {
               value={status ? '' : message}
               disabled={Boolean(status)}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder={visibility === 'public' ? 'Contoh: Terima kasih sudah berani bercerita. Kami ingin menawarkan pendampingan...' : 'Catatan hanya untuk tim Satgas.'}
               aria-label="Isi balasan"
             />
             <button className="btn btn-ghost" disabled={Boolean(status) || message.trim().length < 2 || reply.isPending} onClick={() => reply.mutate()}>

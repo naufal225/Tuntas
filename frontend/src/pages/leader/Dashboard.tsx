@@ -92,7 +92,6 @@ export default function Dashboard() {
         <div>
           <span className="cap">Dasbor eksekutif · 30 hari terakhir</span>
           <h1>Kesehatan layanan kampus</h1>
-          <p>Diperbarui otomatis setiap 15 detik. Laporan dari jalur rahasia tidak termasuk di sini.</p>
         </div>
         <div className="row no-print">
           <button className="btn btn-ghost btn-sm" onClick={() => exportCsv('reports')} disabled={exporting !== null}>
@@ -410,7 +409,6 @@ export default function Dashboard() {
                   </div>
                 </div>
               ))}
-              <p className="field-hint">Insight hanya disusun dari angka agregat di dasbor ini, tanpa data pribadi.</p>
             </div>
           )}
         </Section>

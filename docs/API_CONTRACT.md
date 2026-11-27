@@ -75,9 +75,9 @@ The public/reporter view (`/track/*`, `/public/reports`) never includes `reporte
 - `GET /public/map` -> `{data:[{building,lat,lng,open_count,total_90d}]}`
 
 ### Reports
-- `POST /reports/triage` `{description, photo?(file), building_id?, room_id?, asset_id?}` -> `{data:{source:"ai"|"rules",type,category,urgency,unit,unit_id,title,summary,safety_risk,confidence}}`
+- `POST /reports/triage` `{description? (required without photo), photo?(file), building_id?, room_id?, asset_id?, location_note?}` -> `{data:{source:"ai"|"rules",type,category,urgency,unit,unit_id,title,summary,safety_risk,confidence}}`
 - `POST /reports/check-duplicates` `{description, category?, building_id?, room_id?, asset_id?}` -> `{data:[{id,code,title,status,supporters_count,score,created_at}]}`
-- `POST /reports` multipart (optional auth): `type, category, title, description, urgency, building_id?, floor_id?, room_id?, asset_id?, service_id?, is_anonymous, channel, photos[]?, ai_payload?(json string), ai_accepted?, consent=1` -> `201 {data:{code,tracking_code,status,sla}}`
+- `POST /reports` multipart (optional auth): `type, category, title, description? (required without photos), location_note? (required for facility/cleanliness when the building has no rooms), urgency, building_id?, floor_id?, room_id?, asset_id?, service_id?, is_anonymous, channel, photos[]?, ai_payload?(json string), ai_accepted?, consent=1` -> `201 {data:{code,tracking_code,status,sla}}`
 - `GET /me/reports` (auth) -> paginated reporter view
 - `GET /track/{tracking_code}` -> reporter view (tracking code only; the sequential report code is never a key)
 - `GET /public/reports/{id}` -> public detail (status history only, no thread, never sensitive)

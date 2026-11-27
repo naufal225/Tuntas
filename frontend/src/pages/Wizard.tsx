@@ -1,15 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import {
-  ArrowLeft, ArrowRight, Building2, Camera, Check, FileText, ImagePlus, Lock, MapPin, Mic, MicOff, QrCode,
-  ShieldAlert, Sparkles, TriangleAlert, Users, Wrench, X,
+  ArrowLeft, ArrowRight, Camera, Check, FileText, ImageUp, Lock, MapPin, QrCode, Sparkles, TriangleAlert, Users, Wrench, X,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { AiBadge, Spinner, StatusBadge, UrgencyBadge } from '../components/ui'
+import { AiBadge, Spinner, StatusBadge } from '../components/ui'
 import { api, ApiError, errorMessage, toFormData } from '../lib/api'
-import { useAuth } from '../lib/auth'
 import { clearDraft, enqueue, loadDraft, rememberTracking, saveDraft } from '../lib/drafts'
-import { TYPE_LABEL, URGENCY_LABEL, timeAgo } from '../lib/format'
+import { URGENCY_LABEL, timeAgo } from '../lib/format'
 import { useMeta, useOnline, useTitle } from '../lib/hooks'
 import { compressImage } from '../lib/image'
 import { useToast } from '../lib/toast'
@@ -24,19 +22,9 @@ interface Resolved {
   open_reports: { id: number; code: string; title: string; status: Status; supporters_count: number; created_at: string }[]
 }
 
-// Minimal Web Speech API typing (not in lib.dom for all browsers).
-type SpeechRec = {
-  lang: string
-  interimResults: boolean
-  continuous: boolean
-  start: () => void
-  stop: () => void
-  onresult: ((e: { resultIndex: number; results: ArrayLike<{ 0: { transcript: string }; isFinal: boolean }> }) => void) | null
-  onend: (() => void) | null
-  onerror: (() => void) | null
-}
-
-const STEP_LABELS = ['Foto & cerita', 'Lokasi', 'Tinjau & kirim']
+const STEP_LABELS = ['Foto', 'Lokasi', 'Kirim']
+const MAX_PHOTOS = 3
+const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp']
 
 export default function Wizard() {
   useTitle('Lapor')
@@ -45,7 +33,6 @@ export default function Wizard() {
   const navigate = useNavigate()
   const toast = useToast()
   const online = useOnline()
-  const { user } = useAuth()
   const meta = useMeta()
 
   const presetType = params.get('type') === 'admin_service' ? 'admin_service' : null
@@ -58,6 +45,7 @@ export default function Wizard() {
   const [floorId, setFloorId] = useState<number | null>(null)
   const [roomId, setRoomId] = useState<number | null>(null)
   const [assetId, setAssetId] = useState<number | null>(null)
+  const [locationNote, setLocationNote] = useState('')
   const [serviceId, setServiceId] = useState<number | null>(presetService)
   const [docs, setDocs] = useState<string[]>([])
   const [editLocation, setEditLocation] = useState(false)
@@ -106,35 +94,48 @@ export default function Wizard() {
   useEffect(() => {
     if (!description && !photos.length) return
     const id = setTimeout(() => {
-      void saveDraft({ step, description, photos, buildingId, floorId, roomId, assetId, qrCode: qrCode ?? null, updatedAt: Date.now() })
+      void saveDraft({ step, description, photos, buildingId, floorId, roomId, assetId, locationNote, qrCode: qrCode ?? null, updatedAt: Date.now() })
     }, 600)
     return () => clearTimeout(id)
-  }, [step, description, photos, buildingId, floorId, roomId, assetId, qrCode])
+  }, [step, description, photos, buildingId, floorId, roomId, assetId, locationNote, qrCode])
 
   const building = meta.data?.buildings.find((b) => b.id === buildingId) ?? null
   const floor = building?.floors.find((f) => f.id === floorId) ?? null
-  const room = floor?.rooms.find((r) => r.id === roomId) ?? building?.floors.flatMap((f) => f.rooms).find((r) => r.id === roomId) ?? null
+  const allRooms = building?.floors.flatMap((f) => f.rooms) ?? []
+  const room = allRooms.find((r) => r.id === roomId) ?? null
   const asset = room?.assets.find((a) => a.id === assetId) ?? null
   const service = meta.data?.services.find((s) => s.id === serviceId) ?? null
   const isAdmin = type === 'admin_service'
   const fromQr = Boolean(resolved.data) && !editLocation
+  const needsRoomText = Boolean(building) && allRooms.length === 0
 
-  const locationLabel = [building?.name, room ? `Ruang ${room.name}` : null, asset?.name].filter(Boolean).join(' · ')
+  const locationLabel = [building?.name, room ? `Ruang ${room.name}` : null, locationNote.trim() || null, asset?.name].filter(Boolean).join(' · ')
+
+  const pickBuilding = (id: number | null) => {
+    setBuildingId(id)
+    setFloorId(null)
+    setRoomId(null)
+    setAssetId(null)
+    setLocationNote('')
+    setErrors({})
+  }
 
   // ---- Triage + duplicates (step 3) --------------------------------------
-  const currentKey = `${description}|${photos.length}|${roomId}|${assetId}`
+  const text = description.trim()
+  const currentKey = `${text}|${photos.length}|${buildingId}|${roomId}|${assetId}|${locationNote}`
   const runTriage = useCallback(async () => {
-    if (description.trim().length < 5) return
+    if (!text && !photos.length) return
     setTriaging(true)
     try {
-      const fd = toFormData({ description, room_id: roomId, asset_id: assetId, photo: photos[0] })
-      const res = await api<{ data: Triage }>('/reports/triage', { body: fd })
-      const t = res.data
-      setTriage(t)
-      setTriageKey(currentKey)
-      if (!presetType) {
-        setType(t.type === 'sensitive' ? 'facility' : t.type)
+      const fd = toFormData({ description: text, building_id: buildingId, room_id: roomId, asset_id: assetId, location_note: locationNote.trim(), photo: photos[0] })
+      const t = (await api<{ data: Triage }>('/reports/triage', { body: fd })).data
+      // The keyword fallback cannot read a photo: with no text and no asset it has nothing to go on.
+      if (!text && t.source === 'rules' && !assetId) {
+        setTriage(null)
+        return
       }
+      setTriage(t)
+      if (!presetType) setType(t.type === 'sensitive' ? 'facility' : t.type)
       if (!presetType || t.type === 'admin_service') setCategory(t.category)
       setUrgency(t.urgency)
       setTitle(t.title)
@@ -142,21 +143,23 @@ export default function Wizard() {
       if (!(e instanceof ApiError && e.status === 0)) toast(errorMessage(e), 'error')
       // Offline: let the student pick manually.
     } finally {
+      // Mark this input as tried, so a failure is not retried in a loop.
+      setTriageKey(currentKey)
       setTriaging(false)
     }
-  }, [description, roomId, assetId, photos, currentKey, presetType, toast])
+  }, [text, buildingId, roomId, assetId, locationNote, photos, currentKey, presetType, toast])
 
-  const runDupes = useCallback(async (cat?: string) => {
+  const runDupes = useCallback(async () => {
     if (isAdmin) return setDupes([])
     try {
       const res = await api<{ data: DuplicateCandidate[] }>('/reports/check-duplicates', {
-        body: { description, category: cat ?? category, building_id: buildingId, room_id: roomId, asset_id: assetId },
+        body: { description: text || category, category, building_id: buildingId, room_id: roomId, asset_id: assetId },
       })
       setDupes(res.data)
     } catch {
       setDupes([])
     }
-  }, [description, category, buildingId, roomId, assetId, isAdmin])
+  }, [text, category, buildingId, roomId, assetId, isAdmin])
 
   useEffect(() => {
     if (step !== 2 || !online) return
@@ -175,66 +178,46 @@ export default function Wizard() {
     }
   }, [presetType, service])
 
-  // ---- Photos & voice -----------------------------------------------------
-  const fileInput = useRef<HTMLInputElement>(null)
-  const addPhotos = async (files: FileList | null) => {
-    if (!files) return
-    const list = Array.from(files).slice(0, 3 - photos.length)
-    const compressed = await Promise.all(list.map((f) => compressImage(f)))
-    const tooBig = compressed.find((f) => f.size > 5 * 1024 * 1024)
-    if (tooBig) toast('Foto terlalu besar (maks. 5 MB).', 'error')
-    setPhotos((p) => [...p, ...compressed.filter((f) => f.size <= 5 * 1024 * 1024)].slice(0, 3))
+  // ---- Photos --------------------------------------------------------------
+  const cameraInput = useRef<HTMLInputElement>(null)
+  const galleryInput = useRef<HTMLInputElement>(null)
+  const [processing, setProcessing] = useState(false)
+  const addPhotos = async (files: File[]) => {
+    if (!files.length) return
+    setProcessing(true)
+    try {
+      const compressed = await Promise.all(files.slice(0, MAX_PHOTOS - photos.length).map((f) => compressImage(f)))
+      const usable = compressed.filter((f) => ACCEPTED.includes(f.type) && f.size <= 5 * 1024 * 1024)
+      if (usable.length < compressed.length) toast('Sebagian foto tidak bisa dipakai. Gunakan JPG, PNG, atau WebP.', 'error')
+      if (files.length > MAX_PHOTOS - photos.length) toast(`Maksimal ${MAX_PHOTOS} foto.`, 'error')
+      setPhotos((p) => [...p, ...usable].slice(0, MAX_PHOTOS))
+      if (usable.length) setErrors({})
+    } finally {
+      setProcessing(false)
+    }
+  }
+  const onPick = (input: HTMLInputElement) => {
+    const files = Array.from(input.files ?? [])
+    input.value = ''
+    void addPhotos(files)
   }
   const previews = useMemo(() => photos.map((p) => URL.createObjectURL(p)), [photos])
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews])
 
-  const recRef = useRef<SpeechRec | null>(null)
-  const [listening, setListening] = useState(false)
-  const speechSupported = typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)
-  const toggleVoice = () => {
-    if (listening) {
-      recRef.current?.stop()
-      return
-    }
-    const Ctor = (window as unknown as { SpeechRecognition?: new () => SpeechRec; webkitSpeechRecognition?: new () => SpeechRec }).SpeechRecognition
-      ?? (window as unknown as { webkitSpeechRecognition?: new () => SpeechRec }).webkitSpeechRecognition
-    if (!Ctor) return
-    const rec = new Ctor()
-    rec.lang = 'id-ID'
-    rec.interimResults = false
-    rec.continuous = true
-    const base = description ? description.trimEnd() + ' ' : ''
-    let text = ''
-    rec.onresult = (e) => {
-      for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) text += e.results[i][0].transcript + ' '
-      setDescription((base + text).trimEnd())
-    }
-    rec.onend = () => setListening(false)
-    rec.onerror = () => {
-      setListening(false)
-      toast('Mikrofon tidak bisa dipakai. Ketik saja, ya.', 'error')
-    }
-    recRef.current = rec
-    rec.start()
-    setListening(true)
-  }
-
   // ---- Navigation ----------------------------------------------------------
   const next = () => {
     if (step === 0) {
-      if (description.trim().length < 5) {
-        setErrors({ description: 'Ceritakan masalahnya minimal satu kalimat pendek.' })
-        return
-      }
+      if (!photos.length && text.length < 5) return setErrors({ description: 'Unggah foto atau tulis keterangan.' })
+      if (text && text.length < 5) return setErrors({ description: 'Keterangan terlalu pendek.' })
       setErrors({})
       // From a QR code the location is already known: jump straight to review.
       setStep(fromQr ? 2 : 1)
-      if (online && fromQr) void runTriage()
       return
     }
     if (step === 1) {
-      if (isAdmin && !serviceId) return setErrors({ location: 'Pilih layanan yang bermasalah.' })
-      if (!isAdmin && !buildingId) return setErrors({ location: 'Pilih gedung dulu, ya. Ruang dan aset boleh dilewati.' })
+      if (isAdmin && !serviceId) return setErrors({ location: 'Pilih layanan.' })
+      if (!isAdmin && !buildingId) return setErrors({ location: 'Pilih gedung.' })
+      if (!isAdmin && needsRoomText && !locationNote.trim()) return setErrors({ location_note: 'Tulis nama ruangan atau lantainya.' })
       setErrors({})
       setStep(2)
     }
@@ -246,33 +229,35 @@ export default function Wizard() {
       const r = await api<{ data: { supporters_count: number; already: boolean } }>(`/reports/${candidate.id}/me-too`, { method: 'POST' })
       await clearDraft()
       navigate(`/laporan/${candidate.id}`, { state: { supported: true, already: r.data.already } })
-      toast(r.data.already ? 'Kamu sudah mendukung laporan ini sebelumnya.' : `Dukunganmu tercatat. Kini ${r.data.supporters_count + 1} orang mengalami masalah ini.`)
+      toast(r.data.already ? 'Kamu sudah mendukung laporan ini.' : `Dukunganmu tercatat. Kini ${r.data.supporters_count + 1} orang mengalami.`)
     } catch (e) {
       toast(errorMessage(e), 'error')
     }
   }
 
   const submit = async () => {
+    const finalTitle = title.trim() || category
     const errs: Record<string, string> = {}
     if (!category) errs.category = 'Pilih kategori.'
-    if (title.trim().length < 3) errs.title = 'Beri judul singkat.'
+    else if (finalTitle.length < 3) errs.title = 'Judul terlalu pendek.'
     if (!consent) errs.consent = 'Centang persetujuan terlebih dahulu.'
     setErrors(errs)
     if (Object.keys(errs).length) return
 
     const fields: Record<string, unknown> = {
-      type, category, title: title.trim(), description: description.trim(), urgency,
+      type, category, title: finalTitle, description: text, urgency,
       building_id: isAdmin ? null : buildingId, floor_id: isAdmin ? null : floorId, room_id: isAdmin ? null : roomId, asset_id: isAdmin ? null : assetId,
+      location_note: isAdmin ? null : locationNote.trim(),
       service_id: isAdmin ? serviceId : null, documents_checklist: isAdmin ? docs : undefined,
       is_anonymous: anonymous, channel: qrCode ? 'qr' : 'web', consent: '1',
       ai_payload: triage ? JSON.stringify(triage) : undefined,
     }
 
     if (!online) {
-      await enqueue({ id: String(Date.now()), fields, photos, title: title.trim(), queuedAt: Date.now() })
+      await enqueue({ id: String(Date.now()), fields, photos, title: finalTitle, queuedAt: Date.now() })
       await clearDraft()
-      toast('Kamu offline. Laporan disimpan dan akan terkirim otomatis saat online.')
-      navigate('/sukses/antre', { state: { queued: true, title } })
+      toast('Kamu offline. Laporan akan terkirim saat online.')
+      navigate('/sukses/antre', { state: { queued: true, title: finalTitle } })
       return
     }
 
@@ -280,9 +265,9 @@ export default function Wizard() {
     try {
       const res = await api<{ data: { code: string; tracking_code: string; sla: unknown } }>('/reports', { body: toFormData({ ...fields, photos }) })
       await clearDraft()
-      rememberTracking(res.data.tracking_code, title.trim())
+      rememberTracking(res.data.tracking_code, finalTitle)
       navigate(`/sukses/${res.data.tracking_code}`, {
-        state: { code: res.data.code, title: title.trim(), seconds: Math.round((Date.now() - startedAt.current) / 1000), location: isAdmin ? service?.name : locationLabel },
+        state: { code: res.data.code, title: finalTitle, seconds: Math.round((Date.now() - startedAt.current) / 1000), location: isAdmin ? service?.name : locationLabel },
       })
     } catch (e) {
       if (e instanceof ApiError) {
@@ -297,17 +282,14 @@ export default function Wizard() {
   }
 
   const categories = meta.data?.categories[type] ?? []
-  const openInRoom = resolved.data?.open_reports ?? []
-  const inProgress = openInRoom.find((r) => r.status === 'in_progress')
+  const inProgress = resolved.data?.open_reports.find((r) => r.status === 'in_progress')
+  const blockedByDupes = dupes.length > 0 && dupeDecision === 'pending'
 
   // ---- Render ---------------------------------------------------------------
   return (
     <div className="page page-narrow">
       <div className="row-between" style={{ marginBottom: 14 }}>
-        <div>
-          <span className="cap">{isAdmin ? 'Tiket layanan administrasi' : 'Lapor masalah kampus'}</span>
-          <h1 style={{ fontSize: '1.6rem', marginTop: 2 }}>{STEP_LABELS[step]}</h1>
-        </div>
+        <h1 style={{ fontSize: '1.6rem' }}>{isAdmin ? 'Tiket layanan' : 'Lapor masalah'}</h1>
         {qrCode && (
           <span className="badge badge-ink">
             <QrCode size={13} /> via QR
@@ -319,9 +301,7 @@ export default function Wizard() {
         {STEP_LABELS.map((l, i) => (
           <div key={l} className={i < step || (i === 1 && step === 2 && fromQr) ? 'done' : i === step ? 'now' : ''}>
             <i />
-            <span>
-              {i + 1}. {l}
-            </span>
+            <span>{isAdmin && i === 1 ? 'Layanan' : l}</span>
           </div>
         ))}
       </div>
@@ -330,7 +310,7 @@ export default function Wizard() {
         <div className="banner banner-info" style={{ marginBottom: 14 }}>
           <FileText size={18} />
           <div className="grow">
-            <strong>Ada draf laporan yang belum terkirim</strong>
+            <strong>Ada draf yang belum terkirim</strong>
             {draftOffer.description.slice(0, 80) || `${draftOffer.photos.length} foto`}
             <div className="row" style={{ marginTop: 8 }}>
               <button
@@ -342,13 +322,14 @@ export default function Wizard() {
                   setFloorId(draftOffer.floorId)
                   setRoomId(draftOffer.roomId)
                   setAssetId(draftOffer.assetId)
+                  setLocationNote(draftOffer.locationNote ?? '')
                   setDraftOffer(null)
                 }}
               >
-                Lanjutkan draf
+                Lanjutkan
               </button>
               <button className="btn btn-quiet btn-sm" onClick={() => { void clearDraft(); setDraftOffer(null) }}>
-                Mulai baru
+                Hapus
               </button>
             </div>
           </div>
@@ -364,7 +345,7 @@ export default function Wizard() {
               <TriangleAlert size={18} />
               <div>
                 <strong>Kode QR tidak dikenal</strong>
-                Tidak apa-apa, kamu tetap bisa melapor dan memilih lokasi manual.
+                Pilih lokasi di langkah berikutnya.
               </div>
             </div>
           )}
@@ -373,8 +354,7 @@ export default function Wizard() {
               <MapPin size={20} />
               <div className="grow">
                 <b>{[resolved.data.building.name, `Ruang ${resolved.data.room.name}`].join(' · ')}</b>
-                {resolved.data.asset ? `${resolved.data.asset.name} · ${resolved.data.asset.code}` : resolved.data.floor.name}
-                <div className="small">Lokasi terisi otomatis dari QR</div>
+                {resolved.data.asset?.name ?? resolved.data.floor.name}
               </div>
               <Check size={20} />
             </div>
@@ -383,23 +363,17 @@ export default function Wizard() {
             <div className="banner banner-info">
               <Wrench size={18} />
               <div>
-                <strong>Sedang dalam perbaikan di ruang ini</strong>
-                "{inProgress.title}" sedang ditangani petugas ({timeAgo(inProgress.created_at)}). Kalau masalahmu sama, kamu bisa mendukungnya di langkah terakhir.
+                <strong>Sedang diperbaiki di ruang ini</strong>
+                {inProgress.title} · {timeAgo(inProgress.created_at)}
               </div>
             </div>
           )}
 
           <div className="field">
-            <span className="label">Foto (opsional, maks. 3)</span>
-            {photos.length === 0 ? (
-              <button type="button" className="photo-drop" onClick={() => fileInput.current?.click()}>
-                <span className="ico-tile">
-                  <Camera size={26} />
-                </span>
-                <b>Ambil atau pilih foto</b>
-                <span className="small muted">Foto membantu petugas tahu apa yang perlu dibawa</span>
-              </button>
-            ) : (
+            <span className="label">
+              Foto <span className="muted">({photos.length}/{MAX_PHOTOS})</span>
+            </span>
+            {photos.length > 0 && (
               <div className="photos">
                 {previews.map((src, i) => (
                   <figure key={src}>
@@ -409,49 +383,49 @@ export default function Wizard() {
                     </button>
                   </figure>
                 ))}
-                {photos.length < 3 && (
-                  <button type="button" className="photo-drop" style={{ minHeight: 0, aspectRatio: '4/3', padding: 8 }} onClick={() => fileInput.current?.click()}>
-                    <ImagePlus size={22} />
-                    <span className="small">Tambah</span>
-                  </button>
-                )}
               </div>
             )}
-            <input ref={fileInput} type="file" accept="image/*" capture="environment" multiple hidden onChange={(e) => { void addPhotos(e.target.files); e.target.value = '' }} />
+            {photos.length < MAX_PHOTOS && (
+              <div className={`photo-actions ${photos.length ? 'compact' : ''}`}>
+                <button type="button" className="photo-drop" onClick={() => galleryInput.current?.click()} disabled={processing}>
+                  <span className="ico-tile">{processing ? <span className="spinner" /> : <ImageUp size={24} />}</span>
+                  <b>Unggah foto</b>
+                </button>
+                <button type="button" className="photo-drop" onClick={() => cameraInput.current?.click()} disabled={processing}>
+                  <span className="ico-tile">
+                    <Camera size={24} />
+                  </span>
+                  <b>Ambil foto</b>
+                </button>
+              </div>
+            )}
+            <input ref={galleryInput} data-testid="photo-upload" type="file" accept="image/*" multiple hidden onChange={(e) => onPick(e.target)} />
+            <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden onChange={(e) => onPick(e.target)} />
           </div>
 
           <div className="field">
             <label className="label" htmlFor="desc">
-              Ceritakan masalahnya
+              Keterangan {photos.length > 0 && <span className="muted">(opsional)</span>}
             </label>
             <textarea
               id="desc"
               className="textarea"
-              placeholder={isAdmin ? 'Contoh: Surat aktif kuliah saya belum jadi padahal sudah 5 hari.' : 'Contoh: AC bocor, airnya menetes ke meja depan dan dekat stop kontak.'}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               aria-invalid={Boolean(errors.description)}
               maxLength={3000}
             />
-            <div className="row-between">
-              <span className="field-hint">Tidak perlu panjang. Apa yang rusak dan seberapa mengganggu.</span>
-              {speechSupported && (
-                <button type="button" className="btn btn-ghost btn-sm mic-btn" aria-pressed={listening} onClick={toggleVoice}>
-                  {listening ? <MicOff size={16} /> : <Mic size={16} />}
-                  {listening ? 'Berhenti' : 'Bicara'}
-                </button>
-              )}
-            </div>
             {errors.description && <span className="field-error">{errors.description}</span>}
           </div>
 
           {!presetType && (
-            <div className="banner banner-neutral">
-              <ShieldAlert size={18} />
-              <div className="small">
-                Menyangkut kekerasan, pelecehan, atau ancaman? Gunakan <Link className="link" to="/sensitif">jalur rahasia</Link>.
-                Urusan surat, nilai, atau UKT? Cek <Link className="link" to="/layanan">katalog layanan</Link> dulu.
-              </div>
+            <div className="row small" style={{ gap: 18 }}>
+              <Link className="link" to="/sensitif">
+                Jalur rahasia
+              </Link>
+              <Link className="link" to="/layanan">
+                Layanan administrasi
+              </Link>
             </div>
           )}
         </div>
@@ -463,26 +437,24 @@ export default function Wizard() {
           {isAdmin ? (
             <>
               <div className="field">
-                <span className="label">Layanan yang bermasalah</span>
+                <span className="label">Layanan</span>
                 <div className="option-grid">
                   {meta.data?.services.map((s) => (
                     <button key={s.id} type="button" className="option" aria-pressed={serviceId === s.id} onClick={() => { setServiceId(s.id); setDocs([]) }}>
                       <b>{s.name}</b>
-                      <span>Estimasi {s.estimate_working_days} hari kerja</span>
                     </button>
                   ))}
                 </div>
               </div>
               {service && (
                 <div className="card card-pad-sm stack-sm">
-                  <span className="label">Dokumen yang sudah kamu siapkan</span>
+                  <span className="label">Dokumen yang sudah ada</span>
                   {service.required_documents.map((d) => (
                     <label key={d} className="check">
                       <input type="checkbox" checked={docs.includes(d)} onChange={(e) => setDocs((x) => (e.target.checked ? [...x, d] : x.filter((y) => y !== d)))} />
                       {d}
                     </label>
                   ))}
-                  <span className="field-hint">Petugas langsung tahu apa yang masih kurang, jadi tidak perlu bolak-balik.</span>
                 </div>
               )}
             </>
@@ -490,38 +462,44 @@ export default function Wizard() {
             <>
               {meta.isLoading && <div className="skeleton" style={{ height: 200 }} />}
               <div className="field">
-                <span className="label">
-                  <Building2 size={14} style={{ verticalAlign: -2 }} /> Gedung
-                </span>
-                <div className="option-grid">
-                  {meta.data?.buildings.map((b) => (
-                    <button key={b.id} type="button" className="option" aria-pressed={buildingId === b.id} onClick={() => { setBuildingId(b.id); setFloorId(null); setRoomId(null); setAssetId(null) }}>
-                      <b>{b.name}</b>
-                      <span>{b.floors.length} lantai</span>
+                <span className="label">Gedung</span>
+                {building ? (
+                  <div className="picked">
+                    <MapPin size={18} />
+                    <b className="grow">{building.name}</b>
+                    <button type="button" className="btn btn-quiet btn-sm" onClick={() => pickBuilding(null)}>
+                      Ganti
                     </button>
-                  ))}
-                </div>
+                  </div>
+                ) : (
+                  <div className="option-grid">
+                    {meta.data?.buildings.map((b) => (
+                      <button key={b.id} type="button" className="option" onClick={() => pickBuilding(b.id)}>
+                        <b>{b.name}</b>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
-              {building && (
+              {building && allRooms.length > 0 && (
                 <div className="field reveal">
                   <span className="label">Lantai</span>
                   <div className="chips">
                     {building.floors.map((f) => (
-                      <button key={f.id} type="button" className="chip" aria-pressed={floorId === f.id} onClick={() => { setFloorId(f.id); setRoomId(null); setAssetId(null) }}>
+                      <button key={f.id} type="button" className="chip" aria-pressed={floorId === f.id} onClick={() => { setFloorId(floorId === f.id ? null : f.id); setRoomId(null); setAssetId(null) }}>
                         {f.name}
                       </button>
                     ))}
                   </div>
                 </div>
               )}
-              {floor && (
+              {floor && floor.rooms.length > 0 && (
                 <div className="field reveal">
-                  <span className="label">Ruang (opsional)</span>
-                  <div className="option-grid">
+                  <span className="label">Ruang</span>
+                  <div className="chips">
                     {floor.rooms.map((r) => (
-                      <button key={r.id} type="button" className="option" aria-pressed={roomId === r.id} onClick={() => { setRoomId(r.id); setAssetId(null) }}>
-                        <b>{r.name}</b>
-                        <span>{r.code}</span>
+                      <button key={r.id} type="button" className="chip" aria-pressed={roomId === r.id} onClick={() => { setRoomId(roomId === r.id ? null : r.id); setAssetId(null) }}>
+                        {r.name}
                       </button>
                     ))}
                   </div>
@@ -529,7 +507,7 @@ export default function Wizard() {
               )}
               {room && room.assets.length > 0 && (
                 <div className="field reveal">
-                  <span className="label">Barang yang bermasalah (opsional)</span>
+                  <span className="label">Barang</span>
                   <div className="chips">
                     {room.assets.map((a) => (
                       <button key={a.id} type="button" className="chip" aria-pressed={assetId === a.id} onClick={() => setAssetId(assetId === a.id ? null : a.id)}>
@@ -537,6 +515,25 @@ export default function Wizard() {
                       </button>
                     ))}
                   </div>
+                </div>
+              )}
+              {building && (
+                <div className="field reveal">
+                  <label className="label" htmlFor="loc-note">
+                    {needsRoomText ? 'Ruangan / lantai' : room ? 'Detail lokasi' : 'Ruangan lain'}{' '}
+                    {!needsRoomText && <span className="muted">(opsional)</span>}
+                  </label>
+                  <input
+                    id="loc-note"
+                    className="input"
+                    value={locationNote}
+                    onChange={(e) => setLocationNote(e.target.value)}
+                    maxLength={160}
+                    required={needsRoomText}
+                    aria-invalid={Boolean(errors.location_note)}
+                    onKeyDown={(e) => e.key === 'Enter' && next()}
+                  />
+                  {errors.location_note && <span className="field-error">{errors.location_note}</span>}
                 </div>
               )}
             </>
@@ -549,75 +546,68 @@ export default function Wizard() {
       {step === 2 && (
         <div className="stack reveal">
           {!isAdmin && (
-            <div className="loc-chip" style={{ background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink-2)' }}>
-              <MapPin size={20} />
-              <div className="grow">
-                <b>{locationLabel || 'Lokasi belum dipilih'}</b>
-                {fromQr ? 'Dari QR di lokasi' : 'Dipilih manual'}
-              </div>
+            <div className="picked">
+              <MapPin size={18} />
+              <b className="grow">{locationLabel || 'Lokasi belum dipilih'}</b>
               <button type="button" className="btn btn-quiet btn-sm" onClick={() => { setEditLocation(true); setStep(1) }}>
                 Ubah
               </button>
             </div>
           )}
+          {photos.length > 0 && (
+            <div className="photos">
+              {previews.map((src, i) => (
+                <figure key={src}>
+                  <img src={src} alt={`Foto ${i + 1}`} />
+                </figure>
+              ))}
+            </div>
+          )}
 
           {/* Duplicate check */}
-          {dupes.length > 0 && dupeDecision === 'pending' && (
+          {blockedByDupes && (
             <div className="dup reveal" role="region" aria-label="Laporan serupa">
-              <div>
-                <b style={{ fontSize: '1.02rem' }}>Sepertinya sudah ada yang melaporkan ini</b>
-                <p className="small ink2">Dukung laporan yang ada supaya prioritasnya naik dan kamu ikut dapat kabarnya.</p>
-              </div>
+              <b style={{ fontSize: '1.02rem' }}>Sudah ada laporan serupa</b>
               {dupes.map((d) => (
                 <div key={d.id} className="dup-item">
                   <div className="grow">
                     <b>{d.title}</b>
                     <span className="small muted">
-                      {d.code} · {timeAgo(d.created_at)} · {d.supporters_count + 1} orang mengalami
+                      {d.location} · {timeAgo(d.created_at)} · {d.supporters_count + 1} orang
                     </span>
                     <div style={{ marginTop: 6 }}>
                       <StatusBadge status={d.status} />
                     </div>
                   </div>
-                  <span className="match" title="Kemiripan">
-                    {Math.round(d.score * 100)}%
-                  </span>
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => void meToo(d)}>
+                    <Users size={16} /> Saya juga
+                  </button>
                 </div>
               ))}
-              <div className="row">
-                <button type="button" className="btn btn-primary" onClick={() => void meToo(dupes[0])}>
-                  <Users size={18} /> Saya juga mengalami ini
-                </button>
-                <button type="button" className="btn btn-quiet" onClick={() => setDupeDecision('different')}>
-                  Ini masalah berbeda, lanjut kirim
-                </button>
-              </div>
+              <button type="button" className="btn btn-quiet" onClick={() => setDupeDecision('different')}>
+                Masalah saya berbeda
+              </button>
             </div>
           )}
 
-          {/* AI suggestion */}
           <div className="ai-card">
-            <div className="ai-top">
-              {triaging ? (
-                <Spinner label="Menganalisis foto & cerita..." />
-              ) : triage ? (
-                <AiBadge source={triage.source} />
-              ) : (
-                <span className="ai-badge rules">{online ? 'Isi manual' : 'Offline: isi manual'}</span>
-              )}
-              {triage && !triaging && (
-                <span className="small muted">
-                  Keyakinan <span className="mono">{triage.confidence.toFixed(2)}</span> · bisa diubah
-                </span>
-              )}
-            </div>
+            {(triaging || triage) && (
+              <div className="ai-top">
+                {triaging ? <Spinner label="Menganalisis..." /> : triage && <AiBadge source={triage.source} />}
+                {triage && !triaging && (
+                  <span className="row small muted" style={{ gap: 6 }}>
+                    <Sparkles size={14} /> ke <b style={{ color: 'var(--ink)' }}>{triage.unit}</b>
+                  </span>
+                )}
+              </div>
+            )}
             <div className="ai-body">
               {triage?.safety_risk && (
                 <div className="banner banner-danger">
                   <TriangleAlert size={18} />
                   <div>
                     <strong>Ada risiko keselamatan</strong>
-                    Jauhi area tersebut dan beri tahu orang sekitar. Urgensi kami naikkan otomatis.
+                    Jauhi area tersebut.
                   </div>
                 </div>
               )}
@@ -625,24 +615,23 @@ export default function Wizard() {
                 <div className="banner banner-warn">
                   <Lock size={18} />
                   <div>
-                    <strong>Ceritamu menyangkut keselamatan seseorang</strong>
-                    Demi keamananmu, laporkan lewat jalur rahasia: hanya dibaca Satgas PPKPT dan tidak tampil di mana pun.
+                    <strong>Gunakan jalur rahasia</strong>
+                    Hanya dibaca Satgas PPKPT.
                     <div>
                       <Link to="/sensitif" className="btn btn-primary btn-sm">
-                        Buka jalur rahasia
+                        Buka
                       </Link>
                     </div>
                   </div>
                 </div>
               )}
-              {triage?.summary && <p className="small ink2">{triage.summary}</p>}
 
               {!presetType && (
                 <div className="field">
                   <span className="label">Jenis</span>
                   <div className="segmented block" role="group">
                     {(['facility', 'cleanliness', 'admin_service'] as ReportType[]).map((t) => (
-                      <button key={t} type="button" aria-pressed={type === t} onClick={() => { setType(t); setCategory(meta.data?.categories[t]?.[0] ?? '') }}>
+                      <button key={t} type="button" aria-pressed={type === t} onClick={() => { setType(t); setCategory('') }}>
                         {t === 'facility' ? 'Fasilitas' : t === 'cleanliness' ? 'Kebersihan' : 'Administrasi'}
                       </button>
                     ))}
@@ -664,7 +653,7 @@ export default function Wizard() {
               </div>
 
               <div className="field">
-                <span className="label">Seberapa mendesak?</span>
+                <span className="label">Urgensi</span>
                 <div className="chips">
                   {(['low', 'medium', 'high', 'critical'] as Urgency[]).map((u) => (
                     <button key={u} type="button" className="chip" aria-pressed={urgency === u} onClick={() => setUrgency(u)}>
@@ -676,43 +665,26 @@ export default function Wizard() {
 
               <div className="field">
                 <label className="label" htmlFor="ttl">
-                  Judul singkat
+                  Judul <span className="muted">(opsional)</span>
                 </label>
                 <input id="ttl" className="input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} aria-invalid={Boolean(errors.title)} />
                 {errors.title && <span className="field-error">{errors.title}</span>}
               </div>
-
-              {triage && (
-                <div className="row small muted">
-                  <Sparkles size={14} /> Diteruskan ke <b style={{ color: 'var(--ink)' }}>{triage.unit}</b>
-                  {triage.urgency !== urgency && <span>· saran urgensi: <UrgencyBadge urgency={triage.urgency} /></span>}
-                </div>
-              )}
             </div>
           </div>
 
           <label className="switch-row">
-            <span>
-              <b style={{ display: 'block' }}>Kirim sebagai anonim</b>
-              <span className="small muted">Namamu tidak terlihat oleh petugas maupun publik. Kamu tetap bisa dibalas lewat kode pelacakan.</span>
-            </span>
+            <b>Kirim sebagai anonim</b>
             <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
           </label>
-          {!user && (
-            <p className="small muted">
-              Kamu melapor sebagai tamu. Simpan kode pelacakan setelah mengirim, atau <Link className="link" to="/masuk?next=/lapor">masuk</Link> agar laporan tersimpan di akunmu.
-            </p>
-          )}
 
           <label className="check">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <span>
-              Saya setuju data laporan ini diproses untuk penanganan masalah sesuai <Link className="link" to="/privasi">kebijakan privasi</Link>.
+              Saya menyetujui <Link className="link" to="/privasi">kebijakan privasi</Link>.
             </span>
           </label>
           {errors.consent && <span className="field-error">{errors.consent}</span>}
-          {isAdmin && service && <p className="small muted">Tenggat mengikuti estimasi layanan: {service.estimate_working_days} hari kerja.</p>}
-          {!isAdmin && <p className="small muted">Jenis: {TYPE_LABEL[type]}</p>}
         </div>
       )}
 
@@ -723,17 +695,12 @@ export default function Wizard() {
           </button>
         )}
         {step < 2 ? (
-          <button type="button" className="btn btn-primary btn-lg" onClick={next}>
+          <button type="button" className="btn btn-primary btn-lg" onClick={next} disabled={processing}>
             Lanjut <ArrowRight size={18} />
           </button>
         ) : (
-          <button
-            type="button"
-            className="btn btn-accent btn-lg"
-            onClick={() => void submit()}
-            disabled={submitting || triaging || (dupes.length > 0 && dupeDecision === 'pending')}
-          >
-            {submitting ? <Spinner label="Mengirim..." /> : dupes.length > 0 && dupeDecision === 'pending' ? 'Pilih dulu di atas' : online ? 'Kirim laporan' : 'Simpan & kirim nanti'}
+          <button type="button" className="btn btn-accent btn-lg" onClick={() => void submit()} disabled={submitting || triaging || blockedByDupes}>
+            {submitting ? <Spinner label="Mengirim..." /> : online ? 'Kirim laporan' : 'Simpan & kirim nanti'}
           </button>
         )}
       </div>

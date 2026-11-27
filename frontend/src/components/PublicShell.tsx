@@ -7,6 +7,7 @@ import { homeFor, useAuth } from '../lib/auth'
 import { flushQueue, getQueue } from '../lib/drafts'
 import { useOnline } from '../lib/hooks'
 import { useToast } from '../lib/toast'
+import { CampusCredit } from './CampusCredit'
 import { Logo } from './ui'
 
 export function PublicShell({ children }: { children: ReactNode }) {
@@ -87,6 +88,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
 
       {!isWizard && (
         <footer className="footer">
+          <CampusCredit />
           <div className="footer-inner">
             <span>Tuntas · Laporan tidak boleh hilang.</span>
             <span className="row" style={{ gap: 14 }}>
