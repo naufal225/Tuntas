@@ -9,12 +9,46 @@ Tuntas adalah sistem akuntabilitas *closed-loop* untuk laporan kampus (fasilitas
 - Design system: `design/design-system.html` dan `design/brand-book-a4.pdf`
 - Made by TIK for PNJ: logo di `frontend/public/brand/`, teks kredit di `frontend/src/config/brand.ts`
 
-## Jalankan cepat
+## Jalankan cepat (Docker — tanpa install PHP/Node)
+
+Butuh hanya **Docker** (Docker Desktop / Docker Engine + Compose v2). PHP, Composer, Node, PostgreSQL, queue worker, dan scheduler semuanya berjalan di dalam container.
+
+```bash
+docker compose up -d --build
+```
+
+Build pertama mengunduh dependency; setelah itu `docker compose up -d` cukup. Backend otomatis menunggu Postgres, membuat `APP_KEY`, menjalankan migrasi, dan mengisi data demo (±220 laporan 90 hari) pada database kosong.
+
+- Aplikasi: http://localhost:5173
+- API: http://localhost:8000/api (health: http://localhost:8000/up)
+- Postgres: localhost:5433 (user/pass/db: `tuntas`)
+
+Mode demo aktif (`DEMO_MODE=true`): tombol **Masuk sebagai...** di halaman Masuk, dan panel demo tersembunyi lewat **Ctrl+Shift+D** (maju waktu, laporan masuk live, reset data).
+
+```bash
+docker compose ps                  # cek status/health
+docker compose logs -f backend     # log API, migrasi, seed
+docker compose down                # stop (data tetap)
+docker compose down -v             # stop + hapus database & upload (seed ulang saat up)
+```
+
+Opsional: salin `.env.example` ke `.env` (root) untuk mengisi `ANTHROPIC_API_KEY`, `TELEGRAM_*`, atau mengganti port (`API_PORT`, `FRONTEND_PORT`, `POSTGRES_PORT`). Jika port diubah, sesuaikan juga `APP_URL`/`FRONTEND_URL` di `.env` yang sama. Docker membaca `.env` di root, bukan `backend/.env` atau `frontend/.env`.
+
+> Sebelumnya menjalankan Postgres lama bernama `tuntas-postgres`? Hentikan dulu agar port 5433 bebas: `docker rm -f tuntas-postgres`.
+
+Database sudah berisi dan hanya ingin menambah gedung baru dari `config/campus.php`:
+
+```bash
+docker compose exec backend php artisan migrate
+docker compose exec backend php artisan db:seed --class=CampusBuildingsSeeder
+```
+
+## Pengembangan tanpa Docker (opsional)
 
 Butuh: PHP 8.3+ (ekstensi pdo_pgsql, gd), Composer, Node 20+, Docker (untuk Postgres) atau PostgreSQL lokal.
 
 ```bash
-docker compose up -d                       # Postgres di localhost:5433 (user/pass/db: tuntas)
+docker compose up -d postgres              # Postgres di localhost:5433 (user/pass/db: tuntas)
 cd backend
 cp .env.example .env && composer install && php artisan key:generate
 php artisan storage:link
@@ -27,12 +61,6 @@ cd .. && bash scripts/dev.sh               # API :8000, queue, scheduler, fronte
 Buka http://localhost:5173. Mode demo aktif (`DEMO_MODE=true`): tombol **Masuk sebagai...** di halaman Masuk, dan panel demo tersembunyi lewat **Ctrl+Shift+D** (maju waktu, laporan masuk live, reset data).
 
 > Port 5173 sudah dipakai? Jalankan `FRONTEND_PORT=5174 bash scripts/dev.sh` dan set `FRONTEND_URL=http://localhost:5174` di `backend/.env` (dipakai untuk tautan petugas & QR). Dalam `APP_ENV=local`, CORS menerima semua port localhost.
-
-Database sudah berisi dan hanya ingin menambah gedung baru dari `config/campus.php`:
-
-```bash
-cd backend && php artisan migrate && php artisan db:seed --class=CampusBuildingsSeeder
-```
 
 ## Akun demo (kata sandi `password`)
 

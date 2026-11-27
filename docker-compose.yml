@@ -1,18 +1,124 @@
+name: tuntas
+
+x-backend-env: &backend-env
+  APP_NAME: ${APP_NAME:-Tuntas}
+  APP_ENV: ${APP_ENV:-local}
+  APP_KEY: ${APP_KEY:-}
+  APP_DEBUG: ${APP_DEBUG:-true}
+  APP_URL: ${APP_URL:-http://localhost:8000}
+  APP_LOCALE: id
+  APP_FALLBACK_LOCALE: en
+  APP_FAKER_LOCALE: id_ID
+  APP_TIMEZONE: Asia/Jakarta
+  LOG_CHANNEL: stack
+  LOG_STACK: single
+  LOG_LEVEL: debug
+  BCRYPT_ROUNDS: "12"
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_DATABASE: tuntas
+  DB_USERNAME: tuntas
+  DB_PASSWORD: tuntas
+  SESSION_DRIVER: database
+  SESSION_LIFETIME: "120"
+  SESSION_ENCRYPT: "false"
+  QUEUE_CONNECTION: database
+  CACHE_STORE: database
+  FILESYSTEM_DISK: public
+  MAIL_MAILER: log
+  FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+  CORS_EXTRA_ORIGINS: ${CORS_EXTRA_ORIGINS:-}
+  DEMO_MODE: ${DEMO_MODE:-true}
+  CAMPUS_NAME: ${CAMPUS_NAME:-Politeknik Negeri Jakarta}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  AI_MODEL: ${AI_MODEL:-claude-haiku-5-5}
+  AI_INSIGHT_MODEL: ${AI_INSIGHT_MODEL:-claude-sonnet-5-5}
+  AI_TIMEOUT: ${AI_TIMEOUT:-12}
+  DUPLICATE_DRIVER: ${DUPLICATE_DRIVER:-auto}
+  TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+  TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+  PHP_CLI_SERVER_WORKERS: ${PHP_CLI_SERVER_WORKERS:-4}
+
+x-backend: &backend
+  build:
+    context: ./backend
+    dockerfile: Dockerfile
+  image: tuntas-backend
+  restart: unless-stopped
+  volumes:
+    - tuntas_storage:/var/www/html/storage
+
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: tuntas-postgres
+    restart: unless-stopped
     environment:
       POSTGRES_DB: tuntas
       POSTGRES_USER: tuntas
       POSTGRES_PASSWORD: tuntas
     ports:
-      - "5433:5432"
+      - "${POSTGRES_PORT:-5433}:5432"
     volumes:
       - tuntas_pg:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U tuntas -d tuntas"]
       interval: 5s
+      timeout: 5s
       retries: 10
+
+  backend:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      RUN_MIGRATIONS: "true"
+    ports:
+      - "${API_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "php -r \"exit(@file_get_contents('http://127.0.0.1:8000/up') ? 0 : 1);\""]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  queue:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      RUN_MIGRATIONS: "false"
+    command: ["php", "artisan", "queue:work", "--tries=1", "--sleep=1", "--max-time=3600"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  scheduler:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      RUN_MIGRATIONS: "false"
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api}
+        VITE_MAP_TILE_URL: ${VITE_MAP_TILE_URL:-https://tile.openstreetmap.org/{z}/{x}/{y}.png}
+    image: tuntas-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
 volumes:
   tuntas_pg:
+  tuntas_storage:
