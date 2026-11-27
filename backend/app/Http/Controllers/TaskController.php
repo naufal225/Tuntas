@@ -97,8 +97,8 @@ class TaskController extends Controller
             'started_at' => $task->started_at?->toIso8601String(),
             'used_at' => $task->used_at?->toIso8601String(),
             'expires_at' => $task->expires_at->toIso8601String(),
-            'can_start' => ! $task->used_at && ! $task->isExpired() && ! in_array($r->status, ['in_progress', 'resolved', 'closed'], true),
-            'can_finish' => ! $task->used_at && ! $task->isExpired() && ! in_array($r->status, ['resolved', 'closed', 'duplicate'], true),
+            'can_start' => ! $task->used_at && ! $task->isExpired() && ! in_array($r->status, ['in_progress', 'resolved', 'closed', 'rejected', 'duplicate'], true),
+            'can_finish' => ! $task->used_at && ! $task->isExpired() && ! in_array($r->status, ['resolved', 'closed', 'duplicate', 'rejected'], true),
         ];
     }
 }

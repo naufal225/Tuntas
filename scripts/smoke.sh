@@ -11,7 +11,7 @@ check() { # name, expected status, curl args...
 check "meta"                 200 "$API/meta"
 check "public accountability" 200 "$API/public/accountability"
 check "public reports"       200 "$API/public/reports"
-check "resolve QR"           200 "$API/resolve/AC-FT204-01"
+check "resolve QR"           200 "$API/resolve/AC-PUT204-01"
 check "triage (rules or AI)" 200 -X POST -H 'Content-Type: application/json' -d '{"description":"Lampu kelas mati semua"}' "$API/reports/triage"
 check "duplicates"           200 -X POST -H 'Content-Type: application/json' -d '{"description":"AC bocor"}' "$API/reports/check-duplicates"
 check "report needs consent" 422 -X POST -H 'Content-Type: application/json' -d '{"type":"facility"}' "$API/reports"

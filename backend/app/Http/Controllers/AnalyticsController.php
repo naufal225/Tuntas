@@ -84,7 +84,7 @@ class AnalyticsController extends Controller
 
     public function export(Request $request): StreamedResponse
     {
-        $kind = $request->query('kind', 'reports');
+        $kind = $request->query('kind') === 'kpi' ? 'kpi' : 'reports';
         $filename = 'tuntas-'.$kind.'-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($kind) {

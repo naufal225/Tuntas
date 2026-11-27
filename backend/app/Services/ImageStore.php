@@ -30,14 +30,14 @@ class ImageStore
         if (max($width, $height) > $max) {
             $ratio = $max / max($width, $height);
             $resized = imagescale($image, (int) round($width * $ratio), (int) round($height * $ratio));
-            imagedestroy($image);
+            unset($image);
             $image = $resized;
         }
 
         ob_start();
         imagejpeg($image, null, 80);
         $jpeg = (string) ob_get_clean();
-        imagedestroy($image);
+        unset($image);
 
         Storage::disk('public')->put($path, $jpeg);
 

@@ -93,14 +93,14 @@ class PlaceholderImage
             imagefilledrectangle($tmp, 0, 0, $tw, $th, imagecolorallocate($tmp, 22, 48, 43));
             imagestring($tmp, 5, 0, 0, $caption, imagecolorallocate($tmp, 255, 253, 248));
             imagecopyresampled($img, $tmp, max(10, $x), $h - 62, 0, 0, $tw * 2, $th * 2, $tw, $th);
-            imagedestroy($tmp);
+            unset($tmp);
             unset($white);
         }
 
         ob_start();
         imagejpeg($img, null, 82);
         $bytes = (string) ob_get_clean();
-        imagedestroy($img);
+        unset($img);
 
         return $bytes;
     }
