@@ -32,6 +32,8 @@ docker compose down                # stop (data tetap)
 docker compose down -v             # stop + hapus database & upload (seed ulang saat up)
 ```
 
+> Build pertama bisa beberapa menit (`npm ci` + Composer). Jalankan **satu** proses dan tunggu sampai selesai; jangan menjalankan `docker compose up` kedua saat build masih berjalan. Jika percobaan sebelumnya berhenti di tengah, jalankan `docker compose down --remove-orphans` lalu ulangi `docker compose up -d --build`.
+
 Opsional: salin `.env.example` ke `.env` (root) untuk mengisi `ANTHROPIC_API_KEY`, `TELEGRAM_*`, atau mengganti port (`API_PORT`, `FRONTEND_PORT`, `POSTGRES_PORT`). Jika port diubah, sesuaikan juga `APP_URL`/`FRONTEND_URL` di `.env` yang sama. Docker membaca `.env` di root, bukan `backend/.env` atau `frontend/.env`.
 
 > Sebelumnya menjalankan Postgres lama bernama `tuntas-postgres`? Hentikan dulu agar port 5433 bebas: `docker rm -f tuntas-postgres`.
