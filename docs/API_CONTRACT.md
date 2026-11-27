@@ -79,7 +79,8 @@ The public/reporter view (`/track/*`, `/public/reports`) never includes `reporte
 - `POST /reports/check-duplicates` `{description, category?, building_id?, room_id?, asset_id?}` -> `{data:[{id,code,title,status,supporters_count,score,created_at}]}`
 - `POST /reports` multipart (optional auth): `type, category, title, description, urgency, building_id?, floor_id?, room_id?, asset_id?, service_id?, is_anonymous, channel, photos[]?, ai_payload?(json string), ai_accepted?, consent=1` -> `201 {data:{code,tracking_code,status,sla}}`
 - `GET /me/reports` (auth) -> paginated reporter view
-- `GET /track/{tracking_code}` -> reporter view (accepts `code` or `tracking_code`)
+- `GET /track/{tracking_code}` -> reporter view (tracking code only; the sequential report code is never a key)
+- `GET /public/reports/{id}` -> public detail (status history only, no thread, never sensitive)
 - `POST /track/{tracking_code}/comment` `{message}`
 - `POST /track/{tracking_code}/confirm` `{rating(1-5), comment?}` -> closes the report
 - `POST /track/{tracking_code}/reopen` `{reason}` -> sets status to `reopened`
